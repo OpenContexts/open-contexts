@@ -8,6 +8,7 @@ import { ContributionItem } from "@/components/problems/contribution-cards";
 import { CommentForm } from "@/components/submissions/comment-form";
 import { type CommentTarget, discussionPage } from "@/components/submissions/comment-target";
 import { ButtonLink, ExpandableList, PartTitle } from "@/components/ui";
+import { completeProfileHref } from "@/lib/auth/profile-rules";
 import { getCurrentUser } from "@/lib/auth/session";
 import type { ApprovedContribution as Contribution, Comment } from "@/lib/data/community";
 import { plural } from "@/lib/format";
@@ -100,17 +101,18 @@ export function DiscussionSection({
   );
 }
 
-/** The comment form for a problem or blog post, or a sign-in link. Reads the session. */
+/** The comment form for a problem or blog post, or a link to sign in or to complete the account. Reads the session. */
 export async function CommentBox({ on, references }: { on: CommentTarget; references: CitableReferences }) {
-  if (await getCurrentUser()) return <CommentForm on={on} references={references} />;
-  return <SignInToComment page={discussionPage(on)} />;
+  const user = await getCurrentUser();
+  if (user?.complete) return <CommentForm on={on} references={references} />;
+  return <SignInToComment page={`${discussionPage(on)}#discussion`} incomplete={!!user} />;
 }
 
-function SignInToComment({ page }: { page: string }) {
+function SignInToComment({ page, incomplete }: { page: string; incomplete: boolean }) {
   return (
     <p className="text-[0.95rem]">
-      <Link href={`/sign-in?next=${encodeURIComponent(`${page}#discussion`)}`} className="text-brand hover:underline">
-        Sign in
+      <Link href={incomplete ? completeProfileHref(page) : `/sign-in?next=${encodeURIComponent(page)}`} className="text-brand hover:underline">
+        {incomplete ? "Complete your account" : "Sign in"}
       </Link>{" "}
       to join the discussion.
     </p>

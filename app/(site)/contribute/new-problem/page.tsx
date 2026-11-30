@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ProposalForm } from "@/components/submissions/proposal-form";
 import { SubmissionPage } from "@/components/submissions/submission-page";
-import { requireUser } from "@/lib/auth/session";
+import { requireContributor } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Propose a new problem", robots: { index: false } };
 
 export default async function NewProblemPage() {
-  const user = await requireUser("/contribute/new-problem");
+  const user = await requireContributor("/contribute/new-problem");
   return (
     <SubmissionPage
       back={{ href: "/contribute", label: "Contribute" }}

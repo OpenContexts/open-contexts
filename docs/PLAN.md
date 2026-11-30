@@ -272,8 +272,9 @@ database migration.
 - [ ] OG images per problem, sitemap, RSS of approved activity.
 - [ ] Deploy on Vercel with the Neon integration (a database branch per preview deployment).
 - [ ] E2E tests (Playwright) for submit → moderate → visible, and for each sign-in method.
-- [ ] Let ORCID users add a contact email after signing in (with confirmation), and let any user add ORCID
-      or GitHub to an existing account from their account page.
+- [x] Let ORCID users add a contact email after signing in (with confirmation), and let any user add ORCID
+      or GitHub to an existing account from their account page. Every account now needs a full name and a
+      confirmed institutional email to contribute (`/account`).
 
 ### Later ideas
 
@@ -305,8 +306,8 @@ database migration.
    The alternative is post-moderation for trusted users, to keep discussion flowing.
 4. **Exceptions to the institutional rule**: independent researchers can sign up with GitHub or ORCID. Is
    that enough, or should email sign-up also have a request form?
-5. **ORCID accounts without a public email** cannot be emailed. Should the site ask them for a contact
-   address after the first sign-in?
+5. ~~**ORCID accounts without a public email** cannot be emailed.~~ Settled: every account needs a confirmed
+   institutional email to contribute, and `/account` asks for it after the first sign-in.
 6. **Participation without frontier AI**: how to measure it (Sec. II.E) without asking for more than people
    want to share.
 7. **License of the code**: the content is CC BY 4.0; the code has no license yet.

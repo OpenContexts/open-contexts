@@ -15,7 +15,7 @@ import { VersionList } from "@/components/problems/version-list";
 import { VotesProvider, VoteControl } from "@/components/problems/votes";
 import { SignedInProvider } from "@/components/submissions/signed-in";
 import { ButtonLink, Callout, PageTitle, PartTitle } from "@/components/ui";
-import { isSignedIn } from "@/lib/auth/session";
+import { signInState } from "@/lib/auth/session";
 import { siteOrigin } from "@/lib/cite";
 import { AI_USE_LABELS, RESULT_KINDS_BY_STATUS } from "@/lib/constants";
 import { type Resolved, type ResolvedVersion, resolvePermalink } from "@/lib/data/permalinks";
@@ -51,7 +51,7 @@ export default async function PermalinkPage({ params }: PageProps<"/contribution
       return <Gone permalink={resolved.key} />;
     case "contribution":
       return (
-        <SignedInProvider signedIn={isSignedIn()}>
+        <SignedInProvider state={signInState()}>
           <VotesProvider problemId={resolved.problem.id}>
             <ContributionView {...resolved} />
           </VotesProvider>

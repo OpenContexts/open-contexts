@@ -66,6 +66,24 @@ There are three ways to create an account:
 
 Only account creation is checked; existing accounts are not re-checked when they sign in.
 
+### Who can contribute
+
+Every account, also moderators and admins, needs a **full name** (at least two words) and a **confirmed
+institutional email** to submit, comment, vote or upload images (`lib/auth/profile.ts`, worked out from the user
+row, without a column of its own). Email-and-password accounts have both from the start. Accounts made with ORCID
+or GitHub may not: after signing in they pass `/account/continue`, which sends them to `/account` to add what is
+missing. A new address is set with Better Auth's change-email flow: a link goes to the new address, which replaces
+the old one once opened. After that, ORCID or GitHub alone signs them in.
+
+The rule is enforced in the session helpers (`requireContributor`, `requireModerator`, `CurrentUser.complete`)
+and again in every action that writes. A banner under the header points incomplete accounts to `/account`, and
+the dashboard's user list marks them *Incomplete*.
+
+If the address entered on `/account` already belongs to another account, the two can be combined: a link goes to
+that address, and opening it in the browser signed in to the new account moves its ORCID or GitHub sign-in to the
+older account and removes the new one (`lib/auth/merge.ts`). Only accounts without any content are combined
+this way. `/account` also lets a signed-in user connect ORCID or GitHub to their account directly.
+
 The site needs `DATABASE_URL`: problems, accounts and submissions all live in the database. Without it, the
 problem list is empty and the database-backed sections show a setup hint.
 

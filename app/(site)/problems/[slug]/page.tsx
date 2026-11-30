@@ -6,7 +6,7 @@ import { ModeratorEditLink } from "@/components/problems/moderator-link";
 import { ProblemContent } from "@/components/problems/problem-content";
 import { VotesProvider } from "@/components/problems/votes";
 import { SignedInProvider } from "@/components/submissions/signed-in";
-import { isSignedIn } from "@/lib/auth/session";
+import { signInState } from "@/lib/auth/session";
 import { Callout } from "@/components/ui";
 import { getProblem, problemLabel } from "@/lib/data/problems";
 
@@ -41,7 +41,7 @@ export default async function ProblemPage({ params }: PageProps<"/problems/[slug
         </Callout>
       )}
       {/* The key: the cached content places this slot among its own children, and React needs one there. */}
-      <SignedInProvider signedIn={isSignedIn()}>
+      <SignedInProvider state={signInState()}>
         <VotesProvider problemId={problem.id}>
           <ProblemContent id={problem.id} commentBox={<CommentBox key="comment-box" on={{ type: "problem", slug: problem.slug }} references={problem.references} />} />
         </VotesProvider>

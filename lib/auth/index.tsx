@@ -1,5 +1,6 @@
 import "server-only";
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { admin, captcha, genericOAuth } from "better-auth/plugins";
@@ -16,6 +17,7 @@ import { isGitHubConfigured } from "./github";
 import { isInstitutionalEmail } from "./institutional";
 import { isOrcidConfigured, isPlaceholderEmail, orcidProvider } from "./orcid";
 import { BLOCKED_MESSAGE, INSTITUTIONAL_EMAIL_ERROR, INSTITUTIONAL_EMAIL_MESSAGE } from "./institutional-messages";
+import { FULL_NAME_ERROR, FULL_NAME_MESSAGE, isFullName } from "./profile-rules";
 
 const isListedModerator = (u: Record<string, unknown>) => MODERATOR_ROLES.includes(u.role as Role) && !u.banned;
 /** The About page lists the moderators. Not updateTag: these hooks also run in route handlers. */
@@ -41,12 +43,37 @@ export const auth = betterAuth({
     sendOnSignUp: true,
     sendOnSignIn: true,
     autoSignInAfterVerification: true,
+    // Also confirms a new address set on /account (`user.email` is then the new one). Only institutional addresses
+    // are worth confirming: no other can complete a profile (lib/auth/profile.ts), and placeholders take no mail.
     sendVerificationEmail: async ({ user, url }) => {
-      if (isPlaceholderEmail(user.email)) return;
+      if (isPlaceholderEmail(user.email) || !isInstitutionalEmail(user.email)) return;
       await sendEmail({ to: user.email, subject: "Confirm your email for OpenContexts", template: <VerifyEmail name={user.name} url={url} /> });
     },
   },
   socialProviders: github ? { github } : {},
+  account: {
+    accountLinking: {
+      // Lets a signed-in user connect ORCID or GitHub on /account although that account has another email address
+      // (an ORCID record often has none). Only for linking by hand, while signed in: automatic linking at sign-in
+      // still needs the same address, verified by the provider.
+      allowDifferentEmails: true,
+    },
+  },
+  // Rules for changes made through Better Auth's own endpoints, however they are called.
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      // /account changes the address with a link sent to the new one; it must be institutional.
+      if (ctx.path === "/change-email") {
+        const email: unknown = ctx.body?.newEmail;
+        if (typeof email !== "string" || !isInstitutionalEmail(email)) {
+          throw new APIError("BAD_REQUEST", { code: INSTITUTIONAL_EMAIL_ERROR.toUpperCase(), message: INSTITUTIONAL_EMAIL_MESSAGE });
+        }
+      }
+      if (ctx.path === "/update-user" && ctx.body?.name !== undefined && !isFullName(String(ctx.body.name))) {
+        throw new APIError("BAD_REQUEST", { code: FULL_NAME_ERROR.toUpperCase(), message: FULL_NAME_MESSAGE });
+      }
+    }),
+  },
   // Changes made through Better Auth itself (its update-user endpoint, the admin plugin's set-role,
   // ban-user, …) rather than the dashboard's actions, which refresh the list themselves.
   databaseHooks: {
@@ -66,16 +93,23 @@ export const auth = betterAuth({
     },
   },
   user: {
-    // New email-and-password accounts need an institutional address. GitHub and ORCID accounts may use
-    // any email: the account itself identifies the person. Only account creation is checked, so
-    // returning sign-ins and linking GitHub or ORCID to an existing account are not affected.
+    // New email-and-password accounts need an institutional address and a full name. GitHub and ORCID accounts
+    // may start without them (ORCID often shares no email), but cannot contribute until they have added both on
+    // /account (lib/auth/profile.ts). Only account creation is checked, so returning sign-ins and linking GitHub or
+    // ORCID to an existing account are not affected.
     validateUserInfo: ({ user, source }) => {
       if (source.action !== "create-user") return;
       if (source.method === "oauth" && (source.oauth?.providerId === "github" || source.oauth?.providerId === "orcid")) return;
       if (!user.email || !isInstitutionalEmail(user.email)) {
         return { error: INSTITUTIONAL_EMAIL_ERROR, errorDescription: INSTITUTIONAL_EMAIL_MESSAGE };
       }
+      if (typeof user.name !== "string" || !isFullName(user.name)) {
+        return { error: FULL_NAME_ERROR, errorDescription: FULL_NAME_MESSAGE };
+      }
     },
+    // /account sets a new address with a confirmation link sent to it (not to the old one: an ORCID account's
+    // placeholder takes no mail). The address is replaced, and counts as confirmed, once the link is opened.
+    changeEmail: { enabled: true },
   },
   plugins: [
     // Adds `role`, `banned`, … to the user table and admin endpoints for user management.

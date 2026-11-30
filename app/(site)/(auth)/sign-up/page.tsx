@@ -18,8 +18,8 @@ export default function SignUpPage() {
       <PageTitle>Create an account</PageTitle>
       <p className="mb-5 text-[0.98rem] text-ink-muted">
         Accounts are for researchers. Sign up with the email address of your university or research institute
-        {others ? `, or with your ${others} account` : ""}. We will send you a link to confirm the address. What we
-        store, and why, is in the{" "}
+        {others ? `, or with your ${others} account` : ""}. We will send you a link to confirm the address; every
+        account needs one to contribute. What we store, and why, is in the{" "}
         <Link href="/privacy" className="text-brand hover:underline">
           privacy policy
         </Link>
@@ -35,14 +35,20 @@ export default function SignUpPage() {
               {orcid && (
                 <>
                   <h2 className="mb-1 font-bold">With ORCID</h2>
-                  <p className="mb-3 text-[0.95rem] text-ink-muted">Your ORCID iD identifies you; no university address needed.</p>
+                  <p className="mb-3 text-[0.95rem] text-ink-muted">
+                    Sign in with your ORCID iD. The first time, we ask for your full name and institutional email,
+                    if ORCID does not share them; after that, ORCID alone signs you in.
+                  </p>
                   <OrcidButton />
                 </>
               )}
               {github && (
                 <>
                   <h2 className={orcid ? "mt-6 mb-1 font-bold" : "mb-1 font-bold"}>With GitHub</h2>
-                  <p className="mb-3 text-[0.95rem] text-ink-muted">Any GitHub account works; no university address needed.</p>
+                  <p className="mb-3 text-[0.95rem] text-ink-muted">
+                    The first time, we ask for your full name and institutional email, unless GitHub already has
+                    them; after that, GitHub alone signs you in.
+                  </p>
                   <GitHubButton />
                 </>
               )}

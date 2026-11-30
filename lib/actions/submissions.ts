@@ -5,6 +5,7 @@
 import { and, count, eq, isNull } from "drizzle-orm";
 import { refresh, updateTag } from "next/cache";
 import { z } from "zod";
+import { PROFILE_INCOMPLETE_MESSAGE } from "@/lib/auth/profile-rules";
 import { type CurrentUser, getCurrentUser } from "@/lib/auth/session";
 import { getPost } from "@/lib/data/blog";
 import { communityTag } from "@/lib/data/community";
@@ -39,10 +40,11 @@ async function pendingCount(userId: string): Promise<number> {
   return counts.reduce((sum, [row]) => sum + row.n, 0);
 }
 
-/** Shared checks: signed in and under the pending limit. */
+/** Shared checks: signed in, with a complete profile, and under the pending limit. */
 async function guard(values: FormState["values"]): Promise<{ user: CurrentUser; error?: never } | { error: FormState; user?: never }> {
   const user = await getCurrentUser();
   if (!user) return { error: { status: "error", message: "Please sign in to contribute.", values } satisfies FormState };
+  if (!user.complete) return { error: { status: "error", message: PROFILE_INCOMPLETE_MESSAGE, values } satisfies FormState };
   if ((await pendingCount(user.id)) >= MAX_PENDING) {
     return {
       error: {
@@ -265,7 +267,7 @@ export async function submitPost(_: FormState, formData: FormData): Promise<Form
 export async function withdrawContribution(formData: FormData): Promise<void> {
   const user = await getCurrentUser();
   const id = z.uuid().safeParse(formData.get("id"));
-  if (!user || !id.success) return;
+  if (!user?.complete || !id.success) return;
   const row = await db.query.contribution.findFirst({ where: eq(contribution.id, id.data) });
   if (!row || row.authorId !== user.id || row.withdrawnAt || !canWithdraw(row)) return;
 

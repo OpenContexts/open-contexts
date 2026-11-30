@@ -33,6 +33,9 @@ export function SignInForm({ github, orcid }: { github: boolean; orcid: boolean 
   return (
     <>
       {params.get("reset") === "success" && <Callout tone="success">Your password has been changed. Please sign in.</Callout>}
+      {params.get("merged") && (
+        <Callout tone="success">Your accounts are combined. Sign in with any of their sign-in methods to continue.</Callout>
+      )}
       {error && <Callout tone="error">{error}</Callout>}
       <form action={submit}>
         <Field label="Email" htmlFor="email">

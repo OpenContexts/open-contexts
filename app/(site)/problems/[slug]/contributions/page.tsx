@@ -9,7 +9,7 @@ import { VotesProvider } from "@/components/problems/votes";
 import { ContributeBox } from "@/components/submissions/contribute-options";
 import { SignedInProvider } from "@/components/submissions/signed-in";
 import { Button, PageTitle, SegmentLink, Segmented } from "@/components/ui";
-import { isSignedIn } from "@/lib/auth/session";
+import { signInState } from "@/lib/auth/session";
 import type { ContributionKind } from "@/lib/constants";
 import { type ApprovedContribution, getCachedContributions } from "@/lib/data/community";
 import { getProblem, problemLabel } from "@/lib/data/problems";
@@ -122,7 +122,7 @@ export default async function ContributionsPage({ params, searchParams }: PagePr
       </div>
 
       {shown.length ? (
-        <SignedInProvider signedIn={isSignedIn()}>
+        <SignedInProvider state={signInState()}>
           <VotesProvider problemId={problem.id}>
             <ol className="mt-5 space-y-4">
               {shown.map((c) => (
