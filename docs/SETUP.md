@@ -169,8 +169,8 @@ Restart `pnpm dev`. Then, on `/sign-in`, **Continue with GitHub** should take yo
 - The account takes the GitHub name and the public email on the GitHub profile. If the profile shows no
   email, it takes the account's primary email instead: Better Auth asks GitHub for it with the `user:email`
   permission.
-- GitHub accounts skip the institutional-email check (`validateUserInfo` in `lib/auth/index.tsx`): the GitHub
-  account identifies the person.
+- GitHub accounts skip the institutional-email check (`validateUserInfo` in `lib/auth/index.tsx`, and
+  `lib/auth/profile.ts`): the GitHub account identifies the person, so any confirmed address will do.
 - If someone already has an email-and-password account with the same address, Better Auth adds GitHub to
   that account instead of creating a second one, provided both addresses are verified.
 
@@ -192,10 +192,10 @@ first sign-in, the site therefore looks up the person's ORCID record:
   it: no confirmation or password-reset emails. Wherever an address would be shown, the account menu shows
   the ORCID iD instead, and the About page shows "–".
 
-Either way, the account can only contribute once it has a full name and a confirmed institutional email (see
-[DEVELOPMENT.md](DEVELOPMENT.md#who-can-contribute)). After the first sign-in, the site asks for whatever is
-missing on `/account`, and sends a link to confirm the address; the placeholder is then replaced. A public ORCID
-email counts as confirmed, since ORCID has verified it, so it only needs to be institutional. The email is only
+Either way, the account can only contribute once it has a full name and a confirmed email address, which may be
+any address, not only an institutional one (see [DEVELOPMENT.md](DEVELOPMENT.md#who-can-contribute)). After the
+first sign-in, the site asks for whatever is missing on `/account`, and sends a link to confirm the address; the
+placeholder is then replaced. A public ORCID email counts as confirmed, since ORCID has verified it. The email is only
 read from ORCID when the account is created.
 
 The account takes the name on the ORCID record. If the person has hidden their name, the ORCID iD is used
@@ -247,8 +247,8 @@ Restart `pnpm dev`. **Continue with ORCID** then appears on `/sign-in` and `/sig
 
 ### 4.4 How ORCID accounts behave
 
-- Like GitHub accounts, ORCID accounts skip the institutional-email check when they are created, but cannot
-  contribute until they have added a confirmed institutional email on `/account`.
+- Like GitHub accounts, ORCID accounts skip the institutional-email check, but cannot contribute until they have
+  a confirmed email address (any) on `/account`.
 - The ORCID iD is stored as the account's id (`account.account_id`, provider `orcid`), so signing in again
   with the same iD always reaches the same account, even if the person's ORCID email changes later.
 - If the public ORCID email matches an existing, verified account, ORCID is added to that account. Otherwise

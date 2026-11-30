@@ -68,10 +68,12 @@ Only account creation is checked; existing accounts are not re-checked when they
 
 ### Who can contribute
 
-Every account, also moderators and admins, needs a **full name** (at least two words) and a **confirmed
-institutional email** to submit, comment, vote or upload images (`lib/auth/profile.ts`, worked out from the user
-row, without a column of its own). Email-and-password accounts have both from the start. Accounts made with ORCID
-or GitHub may not: after signing in they pass `/account/continue`, which sends them to `/account` to add what is
+Every account, also moderators and admins, needs a **full name** (at least two words) and a **confirmed email
+address**, so that the moderators can reach everyone, to submit, comment, vote or upload images
+(`lib/auth/profile.ts`, worked out from the user row and its sign-in methods, without a column of its own). The
+address must be institutional, unless the account has ORCID or GitHub: those identify the person, so any address
+will do, and the one the provider shares is kept. Email-and-password accounts have both from the start. Accounts
+made with ORCID or GitHub may not (an ORCID record often shares no email): after signing in they pass `/account/continue`, which sends them to `/account` to add what is
 missing. A new address is set with Better Auth's change-email flow: a link goes to the new address, which replaces
 the old one once opened. After that, ORCID or GitHub alone signs them in.
 

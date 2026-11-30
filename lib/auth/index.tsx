@@ -1,6 +1,6 @@
 import "server-only";
 import { betterAuth } from "better-auth";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { admin, captcha, genericOAuth } from "better-auth/plugins";
@@ -17,6 +17,7 @@ import { isGitHubConfigured } from "./github";
 import { isInstitutionalEmail } from "./institutional";
 import { isOrcidConfigured, isPlaceholderEmail, orcidProvider } from "./orcid";
 import { BLOCKED_MESSAGE, INSTITUTIONAL_EMAIL_ERROR, INSTITUTIONAL_EMAIL_MESSAGE } from "./institutional-messages";
+import { isUsableEmail } from "./profile";
 import { FULL_NAME_ERROR, FULL_NAME_MESSAGE, isFullName } from "./profile-rules";
 
 const isListedModerator = (u: Record<string, unknown>) => MODERATOR_ROLES.includes(u.role as Role) && !u.banned;
@@ -43,10 +44,10 @@ export const auth = betterAuth({
     sendOnSignUp: true,
     sendOnSignIn: true,
     autoSignInAfterVerification: true,
-    // Also confirms a new address set on /account (`user.email` is then the new one). Only institutional addresses
-    // are worth confirming: no other can complete a profile (lib/auth/profile.ts), and placeholders take no mail.
+    // Also confirms a new address set on /account (`user.email` is then the new one). Only addresses that can
+    // complete a profile are worth confirming (lib/auth/profile.ts), and placeholders take no mail.
     sendVerificationEmail: async ({ user, url }) => {
-      if (isPlaceholderEmail(user.email) || !isInstitutionalEmail(user.email)) return;
+      if (!(await isUsableEmail(user.id, user.email))) return;
       await sendEmail({ to: user.email, subject: "Confirm your email for OpenContexts", template: <VerifyEmail name={user.name} url={url} /> });
     },
   },
@@ -62,10 +63,13 @@ export const auth = betterAuth({
   // Rules for changes made through Better Auth's own endpoints, however they are called.
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
-      // /account changes the address with a link sent to the new one; it must be institutional.
+      // /account changes the address with a link sent to the new one: an institutional one, or any if the account
+      // has ORCID or GitHub (lib/auth/profile.ts).
       if (ctx.path === "/change-email") {
         const email: unknown = ctx.body?.newEmail;
-        if (typeof email !== "string" || !isInstitutionalEmail(email)) {
+        const session = await getSessionFromCtx(ctx);
+        // Without a session, change-email refuses the request itself.
+        if (session && (typeof email !== "string" || !(await isUsableEmail(session.user.id, email)))) {
           throw new APIError("BAD_REQUEST", { code: INSTITUTIONAL_EMAIL_ERROR.toUpperCase(), message: INSTITUTIONAL_EMAIL_MESSAGE });
         }
       }
@@ -94,8 +98,8 @@ export const auth = betterAuth({
   },
   user: {
     // New email-and-password accounts need an institutional address and a full name. GitHub and ORCID accounts
-    // may start without them (ORCID often shares no email), but cannot contribute until they have added both on
-    // /account (lib/auth/profile.ts). Only account creation is checked, so returning sign-ins and linking GitHub or
+    // keep the address the provider gives, whatever it is, and may start without a name or address (ORCID often
+    // shares no email), but cannot contribute until they have added both on /account (lib/auth/profile.ts). Only account creation is checked, so returning sign-ins and linking GitHub or
     // ORCID to an existing account are not affected.
     validateUserInfo: ({ user, source }) => {
       if (source.action !== "create-user") return;

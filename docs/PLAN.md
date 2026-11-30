@@ -274,7 +274,7 @@ database migration.
 - [ ] E2E tests (Playwright) for submit → moderate → visible, and for each sign-in method.
 - [x] Let ORCID users add a contact email after signing in (with confirmation), and let any user add ORCID
       or GitHub to an existing account from their account page. Every account now needs a full name and a
-      confirmed institutional email to contribute (`/account`).
+      confirmed email address to contribute (`/account`): institutional, or any with ORCID or GitHub.
 
 ### Later ideas
 
@@ -307,7 +307,7 @@ database migration.
 4. **Exceptions to the institutional rule**: independent researchers can sign up with GitHub or ORCID. Is
    that enough, or should email sign-up also have a request form?
 5. ~~**ORCID accounts without a public email** cannot be emailed.~~ Settled: every account needs a confirmed
-   institutional email to contribute, and `/account` asks for it after the first sign-in.
+   email address to contribute (any, with ORCID or GitHub), and `/account` asks for it after the first sign-in.
 6. **Participation without frontier AI**: how to measure it (Sec. II.E) without asking for more than people
    want to share.
 7. **License of the code**: the content is CC BY 4.0; the code has no license yet.

@@ -60,7 +60,7 @@ function OpenForm({
   const state = useSignInState();
   if (state !== "ready") {
     const page = `${discussionPage(on)}#${replyTo ? `comment-${replyTo.id}` : "discussion"}`;
-    // Signed in, but without a full name or confirmed institutional email yet: /account first.
+    // Signed in, but without a full name or confirmed email address yet: /account first.
     const incomplete = state === "incomplete";
     return (
       <p className={cn("mt-3 text-[0.95rem]", className)}>

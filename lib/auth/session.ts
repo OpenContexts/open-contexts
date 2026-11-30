@@ -7,7 +7,7 @@ import { headers } from "next/headers";
 import { connection } from "next/server";
 import { MODERATOR_ROLES, type Role } from "@/lib/constants";
 import { auth } from "./index";
-import { type ProfileGap, profileGaps } from "./profile";
+import { accountGaps, type ProfileGap } from "./profile";
 import { completeProfileHref, type SignInState } from "./profile-rules";
 
 export type CurrentUser = {
@@ -17,14 +17,14 @@ export type CurrentUser = {
   role: Role;
   /** What the account still needs before it may contribute (lib/auth/profile.ts); empty when complete. */
   gaps: ProfileGap[];
-  /** A full name and a confirmed institutional email: may submit, comment, vote and upload. */
+  /** A full name and a confirmed email address (lib/auth/profile.ts): may submit, comment, vote and upload. */
   complete: boolean;
 };
 
 /**
  * The signed-in user, or null.
- * Visitors without a session cookie cost no database query; signed-in ones cost one session lookup, once per
- * request however many parts of the page ask.
+ * Visitors without a session cookie cost no database query; signed-in ones cost one session lookup (and one for the
+ * sign-in methods, if their address is not institutional), once per request however many parts of the page ask.
  */
 export const getCurrentUser = cache(async function getCurrentUser(): Promise<CurrentUser | null> {
   // Request time only. Without this, Next.js pre-runs the session lookup while prerendering
@@ -34,7 +34,7 @@ export const getCurrentUser = cache(async function getCurrentUser(): Promise<Cur
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session || session.user.banned) return null;
   const { id, name, email, emailVerified, role } = session.user;
-  const gaps = profileGaps({ name, email, emailVerified });
+  const gaps = await accountGaps({ id, name, email, emailVerified });
   return { id, name, email, role: (role as Role | null | undefined) ?? "user", gaps, complete: !gaps.length };
 });
 
@@ -65,7 +65,7 @@ export async function requireModerator(): Promise<CurrentUser> {
   const user = await requireUser("/admin");
   // 404 rather than 403, so the admin area does not advertise itself.
   if (!isModerator(user)) notFound();
-  // Moderators need a full name and a confirmed institutional email like everyone else.
+  // Moderators need a full name and a confirmed email address like everyone else.
   if (!user.complete) redirect(completeProfileHref("/admin"));
   return user;
 }

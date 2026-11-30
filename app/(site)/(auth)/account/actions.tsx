@@ -8,9 +8,10 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import MergeAccounts from "@/emails/merge-accounts";
 import { auth } from "@/lib/auth";
-import { isInstitutionalEmail } from "@/lib/auth/institutional";
 import { INSTITUTIONAL_EMAIL_MESSAGE } from "@/lib/auth/institutional-messages";
 import { checkMerge, createMergeToken, mergeAccounts, readMergeToken } from "@/lib/auth/merge";
+import { isPlaceholderEmail } from "@/lib/auth/orcid";
+import { isUsableEmail } from "@/lib/auth/profile";
 import { FULL_NAME_MESSAGE, isFullName, normalizeName } from "@/lib/auth/profile-rules";
 import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
@@ -53,8 +54,8 @@ export async function saveProfile(_state: ProfileState, formData: FormData): Pro
 
   const errors: ProfileState["errors"] = {};
   if (!isFullName(name)) errors.name = FULL_NAME_MESSAGE;
-  if (!z.email().safeParse(email).success) errors.email = "Please enter your email address.";
-  else if (!isInstitutionalEmail(email)) errors.email = INSTITUTIONAL_EMAIL_MESSAGE;
+  if (!z.email().safeParse(email).success || isPlaceholderEmail(email)) errors.email = "Please enter your email address.";
+  else if (!(await isUsableEmail(user.id, email))) errors.email = INSTITUTIONAL_EMAIL_MESSAGE;
   if (errors.name || errors.email) return { status: "error", errors, values };
 
   const requestHeaders = await headers();

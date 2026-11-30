@@ -2,7 +2,7 @@
 import "server-only";
 import { and, count, desc, eq, ilike, inArray, or, type SQL, sql } from "drizzle-orm";
 import { connection } from "next/server";
-import { profileGaps } from "@/lib/auth/profile";
+import { ANY_EMAIL_PROVIDERS, profileGaps } from "@/lib/auth/profile";
 import type { Role } from "@/lib/constants";
 import { db } from "@/lib/db";
 import { account, comment, contribution, problemProposal, problemRevision, user } from "@/lib/db/schema";
@@ -22,7 +22,7 @@ export type UserRow = {
   banned: boolean;
   banReason: string | null;
   createdAt: Date;
-  /** A full name and a confirmed institutional email, so allowed to contribute (lib/auth/profile.ts). */
+  /** A full name and a confirmed email address, so allowed to contribute (lib/auth/profile.ts). */
   complete: boolean;
   /** Sign-in methods: "credential" (email and password), "github", "orcid". */
   providers: string[];
@@ -84,13 +84,16 @@ export async function listUsers({ filter, query, page }: { filter: UserFilter; q
     db.select({ total: count() }).from(user).where(where),
   ]);
 
-  const users: UserRow[] = rows.map((r) => ({
-    ...r,
-    role: (r.role as Role | null) ?? "user",
-    banned: !!r.banned,
-    complete: !profileGaps(r).length,
-    providers: r.providers ? r.providers.split(",") : [],
-    submissions: Number(r.submissions),
-  }));
+  const users: UserRow[] = rows.map((r) => {
+    const methods = r.providers ? r.providers.split(",") : [];
+    return {
+      ...r,
+      role: (r.role as Role | null) ?? "user",
+      banned: !!r.banned,
+      complete: !profileGaps(r, methods.some((m) => ANY_EMAIL_PROVIDERS.includes(m))).length,
+      providers: methods,
+      submissions: Number(r.submissions),
+    };
+  });
   return { users, total, pages: Math.max(1, Math.ceil(total / USERS_PER_PAGE)) };
 }

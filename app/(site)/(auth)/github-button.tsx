@@ -8,7 +8,7 @@ import { safeNext } from "./shared";
 
 /**
  * Signs in with GitHub, creating the account on first use. Errors come back to /sign-in as ?error=. The way back
- * passes /account/continue, which asks for a full name and institutional email first if the account lacks them.
+ * passes /account/continue, which asks for a full name and email address first if the account lacks them.
  */
 export function GitHubButton({ children = "Continue with GitHub" }: { children?: React.ReactNode }) {
   return (

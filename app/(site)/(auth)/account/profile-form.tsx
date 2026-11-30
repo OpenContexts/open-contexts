@@ -10,7 +10,7 @@ import { type ProfileState, requestMerge, resendConfirmation, saveProfile } from
 const idle: ProfileState = { status: "idle" };
 
 /**
- * Full name and institutional email. A new address takes effect once the link sent to it is opened; an address that
+ * Full name and email address: institutional, or any for accounts with ORCID or GitHub. A new address takes effect once the link sent to it is opened; an address that
  * belongs to another account leads to the offer to combine the two.
  */
 export function ProfileForm({
@@ -18,15 +18,18 @@ export function ProfileForm({
   email,
   confirmed,
   unconfirmed,
+  anyEmail,
   next,
 }: {
   name: string;
   /** The current address, or "" for none (an ORCID placeholder). */
   email: string;
-  /** `email` is institutional and confirmed. */
+  /** `email` is usable and confirmed. */
   confirmed: boolean;
-  /** `email` is institutional but waits for its confirmation. */
+  /** `email` is usable but waits for its confirmation. */
   unconfirmed: boolean;
+  /** The account has ORCID or GitHub, so any address will do, not only an institutional one. */
+  anyEmail: boolean;
   next: string;
 }) {
   const [state, save] = useActionState(saveProfile, idle);
@@ -34,7 +37,7 @@ export function ProfileForm({
   const [emailHint, setEmailHint] = useState<"ok" | "bad" | null>(null);
 
   async function checkEmail(value: string) {
-    if (!value.includes("@") || value.trim().toLowerCase() === email.toLowerCase()) return setEmailHint(null);
+    if (anyEmail || !value.includes("@") || value.trim().toLowerCase() === email.toLowerCase()) return setEmailHint(null);
     setEmailHint((await checkInstitutionalEmail(value)) ? "ok" : "bad");
   }
 
@@ -63,13 +66,15 @@ export function ProfileForm({
           />
         </Field>
         <Field
-          label="Institutional email"
+          label={anyEmail ? "Email" : "Institutional email"}
           htmlFor="email"
           hint={
             emailHint === "ok" ? (
               <span className="text-success">✓ Recognized as an institutional address. We will send a link to confirm it.</span>
             ) : confirmed ? (
               <span className="text-success">✓ Confirmed.</span>
+            ) : anyEmail ? (
+              "Where we can reach you, preferably at your university or research institute. We will send a link to confirm it."
             ) : (
               "The address of your university or research institute. We will send a link to confirm it."
             )

@@ -11,7 +11,7 @@ import { signOut } from "@/lib/auth/client";
  * Dropdown for a signed-in user. Its trigger has the same width as "Sign in", so the header never shifts.
  * `news`: decisions on their submissions and comments on their contributions since they last opened /me, shown
  * as a red apple with the number. `toReview`: for moderators, the submissions waiting for a decision, as a gold apple.
- * `incomplete`: the account lacks a full name or confirmed institutional email, so cannot contribute yet (see /account).
+ * `incomplete`: the account lacks a full name or confirmed email address, so cannot contribute yet (see /account).
  */
 export function AccountMenu({
   name,

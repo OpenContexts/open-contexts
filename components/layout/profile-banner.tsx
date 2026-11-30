@@ -12,7 +12,7 @@ export function ProfileBanner() {
   return (
     <div className="border-b border-gold bg-gold-tint">
       <Container className="py-2 text-[0.95rem]">
-        Your account is not complete yet: add your full name and a confirmed institutional email address to contribute.{" "}
+        Your account is not complete yet: add your full name and a confirmed email address to contribute.{" "}
         <Link href={completeProfileHref(pathname)} className="font-bold whitespace-nowrap text-brand hover:underline">
           Complete your account
         </Link>

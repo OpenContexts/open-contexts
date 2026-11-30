@@ -36,8 +36,8 @@ export default function SignUpPage() {
                 <>
                   <h2 className="mb-1 font-bold">With ORCID</h2>
                   <p className="mb-3 text-[0.95rem] text-ink-muted">
-                    Sign in with your ORCID iD. The first time, we ask for your full name and institutional email,
-                    if ORCID does not share them; after that, ORCID alone signs you in.
+                    Sign in with your ORCID iD. The first time, we ask for your full name and an email address, if
+                    ORCID does not share them; after that, ORCID alone signs you in.
                   </p>
                   <OrcidButton />
                 </>
@@ -46,8 +46,8 @@ export default function SignUpPage() {
                 <>
                   <h2 className={orcid ? "mt-6 mb-1 font-bold" : "mb-1 font-bold"}>With GitHub</h2>
                   <p className="mb-3 text-[0.95rem] text-ink-muted">
-                    The first time, we ask for your full name and institutional email, unless GitHub already has
-                    them; after that, GitHub alone signs you in.
+                    The first time, we ask for your full name if GitHub does not have it; after that, GitHub alone
+                    signs you in.
                   </p>
                   <GitHubButton />
                 </>

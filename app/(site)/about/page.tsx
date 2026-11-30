@@ -8,7 +8,7 @@ import { Section, SubTitle } from "@/components/explainers/section";
 import { SolvedChecklist, StatusDiagram } from "@/components/explainers/status-diagram";
 import { Tiles } from "@/components/explainers/tiles";
 import { CopyBlock, PageTitle } from "@/components/ui";
-import { isPlaceholderEmail } from "@/lib/auth/orcid";
+import { isInstitutionalEmail } from "@/lib/auth/institutional";
 import { getModerators } from "@/lib/data/moderators";
 import { databaseBibtex, databaseCitation, paperBibtex, siteOrigin, todayIso } from "@/lib/cite";
 import { SITE } from "@/lib/site";
@@ -255,9 +255,9 @@ async function ModeratorList() {
           <tr key={m.email}>
             <td className="py-2 pr-6 align-top">{m.name}</td>
             <td className="py-2 align-top wrap-anywhere">
-              {/* On narrow screens the address breaks after the @ rather than anywhere. ORCID accounts without a
-                  public email have only a placeholder address, which is not shown. */}
-              {isPlaceholderEmail(m.email) ? (
+              {/* On narrow screens the address breaks after the @ rather than anywhere. Only institutional
+                  addresses are shown: ORCID and GitHub accounts may have a private one, or an ORCID placeholder. */}
+              {!isInstitutionalEmail(m.email) ? (
                 <span className="text-ink-subtle">–</span>
               ) : (
                 <a href={`mailto:${m.email}`} className="text-brand hover:underline">

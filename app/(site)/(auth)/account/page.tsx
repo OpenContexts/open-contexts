@@ -18,7 +18,7 @@ const param = (value: string | string[] | undefined) => (typeof value === "strin
 
 /**
  * The account's name, email address and sign-in methods. Accounts made with ORCID or GitHub come here first (through
- * /account/continue) to add a full name and a confirmed institutional email before they can contribute; `next` is
+ * /account/continue) to add a full name and a confirmed email address before they can contribute; `next` is
  * where they were going.
  */
 export default async function AccountPage({ searchParams }: PageProps<"/account">) {
@@ -29,6 +29,8 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   const methods = await db.select({ providerId: account.providerId, accountId: account.accountId }).from(account).where(eq(account.userId, user.id));
   const has = (provider: string) => methods.some((m) => m.providerId === provider);
   const email = isPlaceholderEmail(user.email) ? "" : user.email;
+  // Accounts with ORCID or GitHub may use any address (lib/auth/profile.ts).
+  const anyEmail = has("orcid") || has("github");
   const connect = [isOrcidConfigured() && !has("orcid") && ("orcid" as const), isGitHubConfigured() && !has("github") && ("github" as const)].filter((p) => !!p);
 
   return (
@@ -47,10 +49,13 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
       ) : (
         <Callout>
           <p className="mb-1 font-bold">One more step before you can contribute</p>
-          <p className="mb-1">Contributions, comments and votes need a real name and a confirmed institutional address. Still missing:</p>
+          <p className="mb-1">
+            Contributions, comments and votes need a real name and a confirmed {anyEmail ? "email" : "institutional"}{" "}
+            address, so that we can reach you. Still missing:
+          </p>
           <ul className="list-disc pl-5">
             {user.gaps.map((gap) => (
-              <li key={gap}>{gapText(gap, email)}</li>
+              <li key={gap}>{gapText(gap, email, anyEmail)}</li>
             ))}
           </ul>
         </Callout>
@@ -62,6 +67,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
         email={email}
         confirmed={!!email && !user.gaps.includes("email") && !user.gaps.includes("confirmation")}
         unconfirmed={user.gaps.includes("confirmation")}
+        anyEmail={anyEmail}
         next={next}
       />
 
@@ -105,11 +111,12 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   );
 }
 
-function gapText(gap: ProfileGap, email: string): string {
+function gapText(gap: ProfileGap, email: string, anyEmail: boolean): string {
   switch (gap) {
     case "name":
       return "your full name, first and last";
     case "email":
+      if (anyEmail) return "an email address where we can reach you";
       return email
         ? `an institutional email address: ${email} is not recognized as the address of a university or research institute`
         : "your institutional email address";
