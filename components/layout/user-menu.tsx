@@ -20,5 +20,5 @@ export async function UserMenu() {
   const [news, pending] = await Promise.all([countNews(user.id), moderator ? getPendingCounts() : null]);
   // For moderators, everything waiting for a decision: unlike their news, it stays until someone decides it.
   const toReview = pending ? Object.values(pending).reduce((a, b) => a + b, 0) : 0;
-  return <AccountMenu name={user.name} email={email} moderator={moderator} news={news} toReview={toReview} />;
+  return <AccountMenu name={user.name} email={email} moderator={moderator} news={news} toReview={toReview} incomplete={!user.complete} />;
 }

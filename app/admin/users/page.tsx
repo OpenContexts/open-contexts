@@ -101,6 +101,11 @@ function UserTableRow({ user, self }: { user: UserRow; self: boolean }) {
                   Blocked
                 </Pill>
               )}
+              {!user.complete && !user.banned && (
+                <span title="No full name or confirmed institutional email yet: cannot contribute until they add them.">
+                  <Pill tone="amber">Incomplete</Pill>
+                </span>
+              )}
             </p>
             <p className="mt-0.5 truncate text-xs text-zinc-500" title={user.email}>
               {user.email}

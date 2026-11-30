@@ -33,6 +33,7 @@ export async function GET(request: Request) {
 
   const snapshot: VotesSnapshot = {
     signedIn: !!user,
+    complete: !!user?.complete,
     // Every contribution, so a cached score that is out of date is replaced, also by zero.
     votes: Object.fromEntries(ids.map((id) => [id, totals.get(id) ?? NO_VOTES])),
     mine: Object.fromEntries(mine.map((v) => [v.id, v.value > 0 ? 1 : -1])),

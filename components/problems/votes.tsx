@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, type ReactNode, use, useEffect, useState, useTransition } from "react";
 import { castVote, type Vote, type VotesSnapshot } from "@/lib/actions/votes";
+import { completeProfileHref } from "@/lib/auth/profile-rules";
 import { cn } from "@/lib/cn";
 import type { Votes } from "@/lib/data/community";
 
@@ -63,6 +64,7 @@ export function VoteControl({ id, votes: cached, className }: { id: string; vote
   function vote(direction: 1 | -1) {
     if (!store) return;
     if (!store.signedIn) return router.push(`/sign-in?next=${encodeURIComponent(pathname)}`);
+    if (!store.complete) return router.push(completeProfileHref(pathname));
     const next: Vote = mine === direction ? 0 : direction;
     const before = { votes, mine };
     setError(undefined);

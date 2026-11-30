@@ -192,12 +192,14 @@ first sign-in, the site therefore looks up the person's ORCID record:
   it: no confirmation or password-reset emails. Wherever an address would be shown, the account menu shows
   the ORCID iD instead, and the About page shows "–".
 
-So ORCID users without a public email can sign in and contribute, but cannot be emailed. Anyone who wants
-that can make their email public on their ORCID record before signing up for the first time. The email is
-only read when the account is created.
+Either way, the account can only contribute once it has a full name and a confirmed institutional email (see
+[DEVELOPMENT.md](DEVELOPMENT.md#who-can-contribute)). After the first sign-in, the site asks for whatever is
+missing on `/account`, and sends a link to confirm the address; the placeholder is then replaced. A public ORCID
+email counts as confirmed, since ORCID has verified it, so it only needs to be institutional. The email is only
+read from ORCID when the account is created.
 
 The account takes the name on the ORCID record. If the person has hidden their name, the ORCID iD is used
-instead.
+instead, and `/account` asks for the full name.
 
 ### 4.2 Register a public API client
 
@@ -245,12 +247,16 @@ Restart `pnpm dev`. **Continue with ORCID** then appears on `/sign-in` and `/sig
 
 ### 4.4 How ORCID accounts behave
 
-- Like GitHub accounts, ORCID accounts skip the institutional-email check.
+- Like GitHub accounts, ORCID accounts skip the institutional-email check when they are created, but cannot
+  contribute until they have added a confirmed institutional email on `/account`.
 - The ORCID iD is stored as the account's id (`account.account_id`, provider `orcid`), so signing in again
   with the same iD always reaches the same account, even if the person's ORCID email changes later.
 - If the public ORCID email matches an existing, verified account, ORCID is added to that account. Otherwise
   a new account is created. With a placeholder email this always happens, so someone who first signed up
-  with an institutional email and then uses ORCID without a public email gets a second, separate account.
+  with an institutional email and then uses ORCID without a public email gets a second, separate account. To
+  avoid that, they can connect ORCID on the account page of their first account. If it has happened, entering
+  the first account's address on the second account's page offers to combine the two, by a link sent to that
+  address.
 - The site only asks ORCID for the `openid` scope. It reads the person's iD and name and their public email
   (from ORCID's public API), and never writes to the ORCID record.
 - To make an ORCID account admin or moderator with `pnpm db:make-admin`, use its email: the public one, or

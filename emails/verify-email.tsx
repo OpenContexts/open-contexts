@@ -7,9 +7,9 @@ export default function VerifyEmail({ name, url }: VerifyEmailProps) {
   return (
     <EmailLayout preview="Confirm your email address for OpenContexts">
       <Paragraph>Hello {name},</Paragraph>
-      <Paragraph>Please confirm your email address to finish creating your OpenContexts account.</Paragraph>
+      <Paragraph>Please confirm that this is your email address for your OpenContexts account.</Paragraph>
       <ActionButton href={url}>Confirm email address</ActionButton>
-      <Paragraph muted>The link is valid for one hour. If you did not sign up, you can ignore this email.</Paragraph>
+      <Paragraph muted>The link is valid for one hour. If you did not ask for this, you can ignore this email.</Paragraph>
     </EmailLayout>
   );
 }

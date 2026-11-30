@@ -4,6 +4,7 @@
 // what arrived, since anyone can call the action directly, and stores it in Vercel Blob.
 import { put } from "@vercel/blob";
 import { and, count, eq, gt } from "drizzle-orm";
+import { PROFILE_INCOMPLETE_MESSAGE } from "@/lib/auth/profile-rules";
 import { getCurrentUser, isModerator } from "@/lib/auth/session";
 import { isBlobConfigured, sweepUploadsLater } from "@/lib/data/uploads";
 import { db } from "@/lib/db";
@@ -23,6 +24,7 @@ function sniff(bytes: Uint8Array): ImageType | undefined {
 export async function uploadImage(formData: FormData): Promise<UploadResult> {
   const user = await getCurrentUser();
   if (!user) return { error: "Please sign in to add images." };
+  if (!user.complete) return { error: PROFILE_INCOMPLETE_MESSAGE };
   if (!isBlobConfigured()) return { error: "Image uploads are not set up on this site yet." };
 
   const file = formData.get("image");

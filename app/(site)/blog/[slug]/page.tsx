@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { PostContent } from "@/components/blog/post-content";
 import { CommentBox } from "@/components/problems/community-sections";
 import { SignedInProvider } from "@/components/submissions/signed-in";
-import { isSignedIn } from "@/lib/auth/session";
+import { signInState } from "@/lib/auth/session";
 import { getPost } from "@/lib/data/blog";
 
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
@@ -27,7 +27,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
         </Link>
       </p>
       {/* The key: the cached content places this slot among its own children, and React needs one there. */}
-      <SignedInProvider signedIn={isSignedIn()}>
+      <SignedInProvider state={signInState()}>
         <PostContent id={post.id} commentBox={<CommentBox key="comment-box" on={{ type: "post", slug: post.slug }} references={post.references} />} />
       </SignedInProvider>
     </>

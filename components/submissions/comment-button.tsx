@@ -4,10 +4,11 @@ import Link from "next/link";
 import { Suspense, useState } from "react";
 import type { CitableReferences } from "@/components/markdown/markdown";
 import { Spinner } from "@/components/ui";
+import { completeProfileHref } from "@/lib/auth/profile-rules";
 import { cn } from "@/lib/cn";
 import { CommentForm } from "./comment-form";
 import { type CommentTarget, discussionPage, type ReplyTarget } from "./comment-target";
-import { useSignedIn } from "./signed-in";
+import { useSignInState } from "./signed-in";
 
 /**
  * A button that opens a comment form in place: a reply under a top-level comment (`replyTo`), or a new comment
@@ -56,12 +57,15 @@ function OpenForm({
   onClose: () => void;
   className?: string;
 }) {
-  if (!useSignedIn()) {
+  const state = useSignInState();
+  if (state !== "ready") {
     const page = `${discussionPage(on)}#${replyTo ? `comment-${replyTo.id}` : "discussion"}`;
+    // Signed in, but without a full name or confirmed institutional email yet: /account first.
+    const incomplete = state === "incomplete";
     return (
       <p className={cn("mt-3 text-[0.95rem]", className)}>
-        <Link href={`/sign-in?next=${encodeURIComponent(page)}`} className="text-brand hover:underline">
-          Sign in
+        <Link href={incomplete ? completeProfileHref(page) : `/sign-in?next=${encodeURIComponent(page)}`} className="text-brand hover:underline">
+          {incomplete ? "Complete your account" : "Sign in"}
         </Link>{" "}
         to {replyTo ? "reply" : "comment"}.{" "}
         <button type="button" onClick={onClose} className="cursor-pointer text-ink-subtle hover:underline">

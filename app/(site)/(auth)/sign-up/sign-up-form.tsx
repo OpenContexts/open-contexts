@@ -6,6 +6,7 @@ import { type ReactNode, useState, useTransition } from "react";
 import { Button, Callout, Field, Input } from "@/components/ui";
 import { signUp } from "@/lib/auth/client";
 import { INSTITUTIONAL_EMAIL_MESSAGE } from "@/lib/auth/institutional-messages";
+import { FULL_NAME_MESSAGE, isFullName } from "@/lib/auth/profile-rules";
 import { checkInstitutionalEmail } from "../actions";
 import { authErrorMessage, safeNext } from "../shared";
 
@@ -17,6 +18,7 @@ export function SignUpForm({ alternativeNames, alternative }: { alternativeNames
   const next = safeNext(useSearchParams().get("next"));
   const [error, setError] = useState<string | null>(null);
   const [emailHint, setEmailHint] = useState<"ok" | "bad" | null>(null);
+  const [nameHint, setNameHint] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -56,8 +58,16 @@ export function SignUpForm({ alternativeNames, alternative }: { alternativeNames
     <>
       {error && <Callout tone="error">{error}</Callout>}
       <form action={submit}>
-        <Field label="Full name" htmlFor="name" hint="Shown with your comments and contributions.">
-          <Input id="name" name="name" required autoComplete="name" />
+        <Field label="Full name" htmlFor="name" hint="First and last name, shown with your comments and contributions." error={nameHint ? FULL_NAME_MESSAGE : undefined}>
+          <Input
+            id="name"
+            name="name"
+            required
+            autoComplete="name"
+            aria-invalid={nameHint || undefined}
+            onBlur={(e) => setNameHint(!!e.target.value.trim() && !isFullName(e.target.value))}
+            onChange={() => nameHint && setNameHint(false)}
+          />
         </Field>
         <Field
           label="Institutional email"
@@ -79,7 +89,7 @@ export function SignUpForm({ alternativeNames, alternative }: { alternativeNames
         <Field label="Password" htmlFor="password" hint="At least 8 characters.">
           <Input id="password" name="password" type="password" required minLength={8} autoComplete="new-password" />
         </Field>
-        <Button type="submit" disabled={pending || emailHint === "bad"} className="mt-5 w-full">
+        <Button type="submit" disabled={pending || emailHint === "bad" || nameHint} className="mt-5 w-full">
           {pending ? "Creating account…" : "Create account"}
         </Button>
       </form>

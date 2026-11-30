@@ -3,10 +3,13 @@
 import { useSearchParams } from "next/navigation";
 import { useTransition } from "react";
 import { Button } from "@/components/ui";
-import { signIn } from "@/lib/auth/client";
+import { authClient, signIn } from "@/lib/auth/client";
 import { safeNext } from "./shared";
 
-/** Signs in with GitHub, creating the account on first use. Errors come back to /sign-in as ?error=. */
+/**
+ * Signs in with GitHub, creating the account on first use. Errors come back to /sign-in as ?error=. The way back
+ * passes /account/continue, which asks for a full name and institutional email first if the account lacks them.
+ */
 export function GitHubButton({ children = "Continue with GitHub" }: { children?: React.ReactNode }) {
   return (
     <ProviderButton provider="github" name="GitHub">
@@ -34,11 +37,31 @@ function ProviderButton({ provider, name, children }: { provider: "github" | "or
       className="w-full"
       onClick={() =>
         startTransition(async () => {
-          await signIn.social({ provider, callbackURL: next, errorCallbackURL: "/sign-in" });
+          await signIn.social({ provider, callbackURL: `/account/continue?next=${encodeURIComponent(next)}`, errorCallbackURL: "/sign-in" });
         })
       }
     >
       {pending ? `Redirecting to ${name}…` : children}
+    </Button>
+  );
+}
+
+/** On /account: adds an ORCID or GitHub sign-in to the signed-in account. Errors come back to /account as ?error=. */
+export function ConnectButton({ provider }: { provider: "github" | "orcid" }) {
+  const name = provider === "orcid" ? "ORCID" : "GitHub";
+  const [pending, startTransition] = useTransition();
+  return (
+    <Button
+      variant="quiet"
+      disabled={pending}
+      className="w-full"
+      onClick={() =>
+        startTransition(async () => {
+          await authClient.linkSocial({ provider, callbackURL: "/account", errorCallbackURL: "/account" });
+        })
+      }
+    >
+      {pending ? `Redirecting to ${name}…` : `Connect ${name}`}
     </Button>
   );
 }

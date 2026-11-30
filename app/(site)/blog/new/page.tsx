@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PostForm } from "@/components/submissions/post-form";
 import { SubmissionPage } from "@/components/submissions/submission-page";
-import { requireUser } from "@/lib/auth/session";
+import { requireContributor } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Write a blog post", robots: { index: false } };
 
 export default async function NewPostPage() {
-  const user = await requireUser("/blog/new");
+  const user = await requireContributor("/blog/new");
   return (
     <SubmissionPage
       back={{ href: "/blog", label: "Blog" }}

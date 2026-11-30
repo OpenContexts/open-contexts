@@ -2,6 +2,7 @@
 import "server-only";
 import { and, count, desc, eq, ilike, inArray, or, type SQL, sql } from "drizzle-orm";
 import { connection } from "next/server";
+import { profileGaps } from "@/lib/auth/profile";
 import type { Role } from "@/lib/constants";
 import { db } from "@/lib/db";
 import { account, comment, contribution, problemProposal, problemRevision, user } from "@/lib/db/schema";
@@ -21,6 +22,8 @@ export type UserRow = {
   banned: boolean;
   banReason: string | null;
   createdAt: Date;
+  /** A full name and a confirmed institutional email, so allowed to contribute (lib/auth/profile.ts). */
+  complete: boolean;
   /** Sign-in methods: "credential" (email and password), "github", "orcid". */
   providers: string[];
   submissions: number;
@@ -85,6 +88,7 @@ export async function listUsers({ filter, query, page }: { filter: UserFilter; q
     ...r,
     role: (r.role as Role | null) ?? "user",
     banned: !!r.banned,
+    complete: !profileGaps(r).length,
     providers: r.providers ? r.providers.split(",") : [],
     submissions: Number(r.submissions),
   }));

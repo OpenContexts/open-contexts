@@ -7,12 +7,18 @@ import { headers } from "next/headers";
 import { connection } from "next/server";
 import { MODERATOR_ROLES, type Role } from "@/lib/constants";
 import { auth } from "./index";
+import { type ProfileGap, profileGaps } from "./profile";
+import { completeProfileHref, type SignInState } from "./profile-rules";
 
 export type CurrentUser = {
   id: string;
   name: string;
   email: string;
   role: Role;
+  /** What the account still needs before it may contribute (lib/auth/profile.ts); empty when complete. */
+  gaps: ProfileGap[];
+  /** A full name and a confirmed institutional email: may submit, comment, vote and upload. */
+  complete: boolean;
 };
 
 /**
@@ -27,12 +33,16 @@ export const getCurrentUser = cache(async function getCurrentUser(): Promise<Cur
   await connection();
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session || session.user.banned) return null;
-  const { id, name, email, role } = session.user;
-  return { id, name, email, role: (role as Role | null | undefined) ?? "user" };
+  const { id, name, email, emailVerified, role } = session.user;
+  const gaps = profileGaps({ name, email, emailVerified });
+  return { id, name, email, role: (role as Role | null | undefined) ?? "user", gaps, complete: !gaps.length };
 });
 
-/** Whether anyone is signed in, for SignedInProvider. */
-export const isSignedIn = async () => !!(await getCurrentUser());
+/** The visitor's SignInState, for SignedInProvider. */
+export async function signInState(): Promise<SignInState> {
+  const user = await getCurrentUser();
+  return !user ? "signed-out" : user.complete ? "ready" : "incomplete";
+}
 
 export function isModerator(user: CurrentUser | null): boolean {
   return !!user && MODERATOR_ROLES.includes(user.role);
@@ -44,10 +54,19 @@ export async function requireUser(redirectTo = "/"): Promise<CurrentUser> {
   return user;
 }
 
+/** For the pages with a submission form: signed in, with a complete profile (else sent to /account first). */
+export async function requireContributor(redirectTo: string): Promise<CurrentUser> {
+  const user = await requireUser(redirectTo);
+  if (!user.complete) redirect(completeProfileHref(redirectTo));
+  return user;
+}
+
 export async function requireModerator(): Promise<CurrentUser> {
   const user = await requireUser("/admin");
   // 404 rather than 403, so the admin area does not advertise itself.
   if (!isModerator(user)) notFound();
+  // Moderators need a full name and a confirmed institutional email like everyone else.
+  if (!user.complete) redirect(completeProfileHref("/admin"));
   return user;
 }
 

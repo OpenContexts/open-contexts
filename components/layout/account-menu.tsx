@@ -11,8 +11,23 @@ import { signOut } from "@/lib/auth/client";
  * Dropdown for a signed-in user. Its trigger has the same width as "Sign in", so the header never shifts.
  * `news`: decisions on their submissions and comments on their contributions since they last opened /me, shown
  * as a red apple with the number. `toReview`: for moderators, the submissions waiting for a decision, as a gold apple.
+ * `incomplete`: the account lacks a full name or confirmed institutional email, so cannot contribute yet (see /account).
  */
-export function AccountMenu({ name, email, moderator, news, toReview }: { name: string; email: string; moderator: boolean; news: number; toReview: number }) {
+export function AccountMenu({
+  name,
+  email,
+  moderator,
+  news,
+  toReview,
+  incomplete,
+}: {
+  name: string;
+  email: string;
+  moderator: boolean;
+  news: number;
+  toReview: number;
+  incomplete: boolean;
+}) {
   const [open, setOpen] = useState(false);
   // Opening /me (or a page under it) marks the decisions seen on the server, but the header is not rendered again on the way there:
   // the count is put away here once the page is open, until the server reports a different one.
@@ -73,6 +88,10 @@ export function AccountMenu({ name, email, moderator, news, toReview }: { name: 
                 <AppleCount n={unseen} />
               </span>
             )}
+          </Link>
+          <Link role="menuitem" href="/account" className={`${item} flex items-center justify-between gap-2`} onClick={() => setOpen(false)}>
+            Account
+            {incomplete && <span className="text-sm text-brand">incomplete</span>}
           </Link>
           {moderator && (
             <Link role="menuitem" href="/admin" className={`${item} flex items-center justify-between gap-2`} onClick={() => setOpen(false)}>

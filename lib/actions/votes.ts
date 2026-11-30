@@ -5,6 +5,7 @@
 import { and, eq } from "drizzle-orm";
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
+import { PROFILE_INCOMPLETE_MESSAGE } from "@/lib/auth/profile-rules";
 import { getCurrentUser } from "@/lib/auth/session";
 import { communityTag, getVoteTotals, NO_VOTES, type Votes } from "@/lib/data/community";
 import { db } from "@/lib/db";
@@ -17,9 +18,9 @@ export type Vote = -1 | 0 | 1;
 
 /**
  * What /api/votes returns for a problem: every contribution's votes as they are now, and the visitor's own votes
- * and contributions (on which they cannot vote).
+ * and contributions (on which they cannot vote). `complete`: signed in with a complete profile, so allowed to vote.
  */
-export type VotesSnapshot = { signedIn: boolean; votes: Record<string, Votes>; mine: Record<string, -1 | 1>; own: string[] };
+export type VotesSnapshot = { signedIn: boolean; complete: boolean; votes: Record<string, Votes>; mine: Record<string, -1 | 1>; own: string[] };
 
 const voteSchema = z.object({ contributionId: z.uuid(), value: z.union([z.literal(-1), z.literal(0), z.literal(1)]) });
 
@@ -28,6 +29,7 @@ export async function castVote(contributionId: string, value: Vote): Promise<Vot
   if (!parsed.success) return { error: "This vote could not be read." };
   const user = await getCurrentUser();
   if (!user) return { error: "Please sign in to vote." };
+  if (!user.complete) return { error: PROFILE_INCOMPLETE_MESSAGE };
 
   const target = await db.query.contribution.findFirst({
     where: eq(contribution.id, contributionId),

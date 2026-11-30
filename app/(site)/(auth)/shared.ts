@@ -1,4 +1,5 @@
 import { BLOCKED_MESSAGE, INSTITUTIONAL_EMAIL_ERROR, INSTITUTIONAL_EMAIL_MESSAGE } from "@/lib/auth/institutional-messages";
+import { FULL_NAME_ERROR, FULL_NAME_MESSAGE } from "@/lib/auth/profile-rules";
 
 /** Only same-site paths, so `?next=` cannot redirect to another origin. */
 export function safeNext(next: string | null | undefined): string {
@@ -12,6 +13,13 @@ export function authErrorMessage(error: { code?: string; message?: string } | st
   switch (code) {
     case INSTITUTIONAL_EMAIL_ERROR.toUpperCase():
       return INSTITUTIONAL_EMAIL_MESSAGE;
+    case FULL_NAME_ERROR.toUpperCase():
+      return FULL_NAME_MESSAGE;
+    // Connecting ORCID or GitHub on /account.
+    case "ACCOUNT_ALREADY_LINKED_TO_DIFFERENT_USER":
+      return "This sign-in already belongs to another account on this site. To combine the two, sign in with it, open its account page and enter this account's email address there.";
+    case "UNABLE_TO_LINK_ACCOUNT":
+      return "This sign-in could not be connected to your account. If its email address is not confirmed with the provider, please confirm it there first.";
     case "BANNED_USER":
       return BLOCKED_MESSAGE;
     case "INVALID_EMAIL_OR_PASSWORD":
