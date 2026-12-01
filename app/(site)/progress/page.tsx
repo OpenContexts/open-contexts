@@ -25,12 +25,15 @@ const BAR: Record<ProblemStatus, string> = { open: "bg-brand-strong", "under-rev
 const RECENT = 6;
 
 export default async function ProgressPage() {
-  // Cached as a whole, including today's date: it is recomputed daily and whenever a problem changes.
+  // Cached as a whole, including today's date: it is recomputed daily and whenever a problem changes; hourly before
+  // the site goes live, so that the chart appears soon after.
   "use cache";
-  cacheLife("days");
+  const today = aoeDate();
+  const live = today >= SITE.launch;
+  if (live) cacheLife("days");
+  else cacheLife("hours");
   cacheTag("problems");
 
-  const today = aoeDate();
   const problems = await getPublishedProblems();
   const rows = statusTimeline(problems, today);
   const pace = paceFigures(problems, today);
@@ -44,8 +47,12 @@ export default async function ProgressPage() {
       ) : (
         <>
           <p className="mx-auto max-w-140 text-center text-ink-muted">
-            How the list has moved since it went live on {formatDate(rows[0].date)}, drawn from the dated status
-            changes in each problem&apos;s history.
+            {live ? (
+              <>How the list has moved since it went live on {formatDate(SITE.launch)}, drawn</>
+            ) : (
+              <>How the list moves once it goes live on {formatDate(SITE.launch)}, drawn</>
+            )}{" "}
+            from the dated status changes in each problem&apos;s history.
           </p>
 
           <Section title="The list today">
@@ -53,7 +60,11 @@ export default async function ProgressPage() {
           </Section>
 
           <Section title="Over time" intro="Each line steps on the day a status changed. A problem counts from the day it was published.">
-            <StatusChart rows={rows} today={today} />
+            {live ? (
+              <StatusChart rows={rows} today={today} />
+            ) : (
+              <p className="my-6 text-center text-ink-muted">The chart starts on {formatDate(SITE.launch)}, when the list goes live.</p>
+            )}
             <p className="text-center text-sm">
               <a href="/progress.json" download="opencontexts-progress.json" className="text-brand hover:underline">
                 Download the data (JSON)
@@ -77,7 +88,7 @@ export default async function ProgressPage() {
           </Section>
 
           <Section title="The first year" intro={<>{SITE.name} is assessed publicly after one year, against targets fixed in advance.</>}>
-            <YearBar start={rows[0].date} today={today} />
+            <YearBar start={SITE.launch} today={today} />
             <TargetBars figures={figures} className="mt-6" />
             <p className="mt-3 text-center text-sm">
               <Link href="/about#case-study" className="text-brand hover:underline">
@@ -122,7 +133,8 @@ function StatusSummary({ problems }: { problems: Problem[] }) {
 /** The latest dated changes of status, newest first, each with its problem. */
 function RecentChanges({ problems, today }: { problems: Problem[]; today: string }) {
   const changes = problems
-    .flatMap((p) => p.history.filter((h) => h.kind === "status" && h.status && h.date <= today).map((h) => ({ problem: p, date: h.date, status: h.status!, text: h.text })))
+    // Since the site went live: earlier changes are the problem's history, not progress on the site.
+    .flatMap((p) => p.history.filter((h) => h.kind === "status" && h.status && h.date >= SITE.launch && h.date <= today).map((h) => ({ problem: p, date: h.date, status: h.status!, text: h.text })))
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, RECENT);
   if (!changes.length) return <p className="text-center text-ink-muted">No changes of status yet.</p>;
@@ -210,7 +222,9 @@ function YearBar({ start, today }: { start: string; today: string }) {
         <span className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-paper bg-gold-dark" style={{ left: `${share * 100}%` }} />
       </div>
       <p className="mt-2 flex justify-between text-sm text-ink-subtle">
-        <span>Live since {formatDate(start)}</span>
+        <span>
+          {today >= start ? "Live since" : "Live from"} {formatDate(start)}
+        </span>
         <strong className="text-ink">{day >= 365 ? "The year is over" : `Day ${day} of 365`}</strong>
         <span>Assessment from {formatDate(end)}</span>
       </p>

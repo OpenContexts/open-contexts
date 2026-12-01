@@ -6,6 +6,11 @@ export const SITE = {
     "A community-curated, moderated database of precisely stated open problems in generalized contextuality, with recorded progress, discussion and fine-grained credit.",
   repo: "https://github.com/OpenContexts/open-contexts",
   contact: "rafael.wagner@uni-ulm.de",
+  /**
+   * The day the site goes live ("YYYY-MM-DD"), at midnight in Germany (CET). The progress page counts from it: problems
+   * listed before count from this day. Until then, the home page counts down to it (LaunchCountdown).
+   */
+  launch: "2026-12-09",
   /** The companion paper that sets out the methodology. Pages link to it once `url` is set. */
   paper: {
     title: "Accelerating research through human-AI collaboration: A case study in quantum foundations",

@@ -2,6 +2,7 @@
 // "status" history entries. Pure functions over the problem list; the progress page caches the result.
 import type { ProblemStatus } from "@/lib/constants";
 import type { Problem } from "@/lib/data/problems";
+import { SITE } from "@/lib/site";
 
 export type TimelineRow = { date: string; total: number } & Record<ProblemStatus, number>;
 
@@ -10,12 +11,15 @@ type StatusEvent = { date: string; problemId: string; from: ProblemStatus | null
 /** "2019" → "2019-01-01", "2019-07" → "2019-07-01", so partial dates compare and count as days. */
 const fullDate = (date: string) => `${date}-01-01`.slice(0, 10);
 
+/** The day a problem joined the list on the site: its listing date, but not before the site went live. */
+const onSiteFrom = (p: Problem) => (p.listed > SITE.launch ? p.listed : SITE.launch);
+
 /** Whole days from `a` to `b` (both "YYYY-MM-DD"). */
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
 
 /**
- * Every problem joins the list on the day it was published, with the status its history had reached by then
- * (status changes from before the site existed are history, not progress on the site). Later dated status
+ * Every problem joins the list on the day it was published, or the day the site went live if that is later, with
+ * the status its history had reached by then (status changes from before are history, not progress on the site). Later dated status
  * entries change it on their day; entries dated after `today` wait for their day. If the entries do not end
  * in the problem's current status (set by hand without an entry), the current status counts from the last update.
  */
@@ -28,16 +32,17 @@ function statusEvents(problems: Problem[], today: string): StatusEvent[] {
       .filter((h) => h.date <= today)
       .sort((a, b) => a.date.localeCompare(b.date));
 
+    const listed = onSiteFrom(p);
     let status: ProblemStatus = "open";
-    for (const c of changes) if (c.date <= p.listed) status = c.to;
-    events.push({ date: p.listed, problemId: p.id, from: null, to: status });
+    for (const c of changes) if (c.date <= listed) status = c.to;
+    events.push({ date: listed, problemId: p.id, from: null, to: status });
     for (const c of changes) {
-      if (c.date > p.listed && c.to !== status) {
+      if (c.date > listed && c.to !== status) {
         events.push({ date: c.date, problemId: p.id, from: status, to: c.to });
         status = c.to;
       }
     }
-    if (status !== p.status) events.push({ date: p.updated > p.listed ? p.updated : p.listed, problemId: p.id, from: status, to: p.status });
+    if (status !== p.status) events.push({ date: p.updated > listed ? p.updated : listed, problemId: p.id, from: status, to: p.status });
   }
   return events.sort((a, b) => a.date.localeCompare(b.date));
 }
@@ -74,7 +79,7 @@ export function paceFigures(problems: Problem[], today: string) {
   for (const p of problems) {
     const own = events.filter((e) => e.problemId === p.id && e.from);
     const claim = own.find((e) => e.to === "under-revision");
-    if (claim) toClaim.push(daysBetween(p.listed, claim.date));
+    if (claim) toClaim.push(daysBetween(onSiteFrom(p), claim.date));
     const solved = own.find((e) => e.from === "under-revision" && e.to === "solved");
     const claimBefore = solved && own.findLast((e) => e.to === "under-revision" && e.date <= solved.date);
     if (solved && claimBefore) toSolved.push(daysBetween(claimBefore.date, solved.date));

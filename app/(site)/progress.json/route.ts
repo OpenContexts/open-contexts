@@ -19,10 +19,11 @@ export async function GET() {
 /** Cached like the progress page: recomputed daily and whenever a problem changes. */
 async function progressData() {
   "use cache";
-  cacheLife("days");
+  const today = aoeDate();
+  if (today >= SITE.launch) cacheLife("days");
+  else cacheLife("hours");
   cacheTag("problems");
 
-  const today = aoeDate();
   const problems = await getPublishedProblems();
   const origin = siteOrigin();
   const timeline = statusTimeline(problems, today);
@@ -31,7 +32,8 @@ async function progressData() {
   return {
     source: { name: SITE.name, title: `${SITE.name}: ${SITE.subtitle}`, url: `${origin}/progress` },
     generated: today,
-    listedSince: timeline[0]?.date ?? null,
+    /** The day the site went live; the timeline starts then. */
+    liveSince: SITE.launch,
     current: {
       total: problems.length,
       ...Object.fromEntries(PROBLEM_STATUSES.map((s) => [s, problems.filter((p) => p.status === s).length])),

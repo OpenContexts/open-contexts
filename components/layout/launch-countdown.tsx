@@ -1,13 +1,17 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { formatDate } from "@/lib/format";
+import { SITE } from "@/lib/site";
 
 /**
- * The end of the curation period: Friday, 4 December 2026, at midnight in Germany (CET), i.e. the start of Saturday.
- * Visual only: nothing on the site checks it. Once it has passed, the countdown disappears by itself; then delete
- * this file and its use on the home page.
+ * The end of the curation period: the start of SITE.launch, at midnight in Germany (CET). Visual only: nothing on the
+ * site checks it. Once it has passed, the countdown disappears by itself; then this file and its use on the home
+ * page can go.
  */
-const LAUNCH_AT = Date.parse("2026-12-05T00:00:00+01:00");
+const LAUNCH_AT = Date.parse(`${SITE.launch}T02:00:00+01:00`);
+/** "Wednesday, 9 Dec 2026". */
+const LAUNCH_DAY = `${new Date(`${SITE.launch}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" })}, ${formatDate(SITE.launch)}`;
 
 /** The current second, ticking once a second; null while rendering on the server, so the markup matches. */
 function subscribe(onTick: () => void) {
@@ -34,7 +38,7 @@ export function LaunchCountdown() {
       <p className="mb-1 text-[0.8rem] font-bold tracking-[0.12em] text-gold-dark uppercase">Curation period</p>
       <p className="mb-3 text-[0.98rem] text-ink-muted">
         Until the accompanying paper is on arXiv, we are curating the problems ourselves. Contributions and changes
-        open on Friday at midnight (CET).
+        open on {LAUNCH_DAY} (02:00 CET).
       </p>
       <p className="flex justify-center gap-6 max-sm:gap-4" aria-hidden={left === null || undefined}>
         {units.map((u) => (
