@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { PostList } from "@/components/blog/post-list";
 import { GoalDiagram } from "@/components/explainers/goal-diagram";
+import { LaunchCountdown } from "@/components/layout/launch-countdown";
 import { Figure } from "@/components/explainers/figure";
 import { FeatureExplorer } from "@/components/explainers/feature-explorer";
 import { WorkflowFigure } from "@/components/explainers/workflow-figure";
@@ -34,6 +35,7 @@ export default async function HomePage() {
           Precisely stated open problems, worked on together by researchers and AI, with a live status and credit for
           everyone who helps.
         </p>
+        <LaunchCountdown />
         <p className="mt-6 flex flex-wrap justify-center gap-3">
           <ButtonLink href="/problems">Browse the problems</ButtonLink>
           <ButtonLink href="#how-it-works" variant="secondary">
