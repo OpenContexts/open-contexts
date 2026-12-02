@@ -5,6 +5,7 @@
 // Worked out from the user row and its sign-in methods, so it needs no column of its own.
 import "server-only";
 import { and, eq, inArray } from "drizzle-orm";
+import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/lib/db";
 import { account } from "@/lib/db/schema";
 import { isInstitutionalEmail } from "./institutional";
@@ -17,8 +18,17 @@ export type ProfileGap = "name" | "email" | "confirmation";
 /** Sign-ins that identify the person, so that their account may use any email address. */
 export const ANY_EMAIL_PROVIDERS = ["orcid", "github"];
 
-/** Whether the account has an ORCID or GitHub sign-in, so that any email address will do. */
+/** The cache tag of an account's sign-in methods; Better Auth's account hooks and mergeAccounts expire it. */
+export const signInMethodsTag = (userId: string) => `sign-in-methods:${userId}`;
+
+/**
+ * Whether the account has an ORCID or GitHub sign-in, so that any email address will do. Cached, since it is asked on
+ * every request of such an account (getCurrentUser), and sign-in methods rarely change.
+ */
 export async function acceptsAnyEmail(userId: string): Promise<boolean> {
+  "use cache: remote";
+  cacheLife("max");
+  cacheTag(signInMethodsTag(userId));
   const [row] = await db
     .select({ id: account.id })
     .from(account)

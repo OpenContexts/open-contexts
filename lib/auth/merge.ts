@@ -11,7 +11,9 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { and, count, eq, gt } from "drizzle-orm";
+import { revalidateTag } from "next/cache";
 import { db } from "@/lib/db";
+import { signInMethodsTag } from "./profile";
 import {
   account,
   activityLog,
@@ -139,4 +141,5 @@ export async function mergeAccounts(token: string, fromId: string, toId: string)
     db.delete(user).where(eq(user.id, fromId)),
     db.delete(verification).where(eq(verification.identifier, PREFIX + hash(token))),
   ]);
+  revalidateTag(signInMethodsTag(toId), { expire: 0 });
 }

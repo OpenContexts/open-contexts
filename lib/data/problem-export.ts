@@ -105,7 +105,7 @@ const isoDate = (d: Date) => aoeDate(d);
 
 /** Cached like the problem page: until the problem or what users added to it changes. */
 export async function getProblemExport(slug: string): Promise<ProblemExport | undefined> {
-  "use cache";
+  "use cache: remote";
   cacheLife("max");
   cacheTag("community");
 

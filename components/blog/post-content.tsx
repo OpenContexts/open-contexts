@@ -16,7 +16,7 @@ import { permalinkPath } from "@/lib/permalinks";
  * (communityTag) change, like ProblemContent. `commentBox` is passed through uncached.
  */
 export async function PostContent({ id, commentBox }: { id: string; commentBox: ReactNode }) {
-  "use cache";
+  "use cache: remote";
   cacheLife("max");
   cacheTag(communityTag(id), "community");
 

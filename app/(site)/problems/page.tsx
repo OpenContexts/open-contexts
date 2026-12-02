@@ -47,7 +47,7 @@ export default async function ProblemsPage({ searchParams }: PageProps<"/problem
 }
 
 async function ProblemResults(filters: Filters) {
-  "use cache";
+  "use cache: remote";
   cacheLife("max");
   cacheTag("problems");
 

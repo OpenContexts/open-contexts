@@ -14,7 +14,7 @@ export type Moderator = { name: string; email: string };
 
 /** Moderators and admins, by name; blocked accounts are left out. */
 export async function getModerators(): Promise<Moderator[]> {
-  "use cache";
+  "use cache: remote";
   cacheLife("max");
   cacheTag(MODERATORS_TAG);
   if (!isDbConfigured()) return [];

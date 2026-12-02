@@ -101,7 +101,7 @@ export async function getProposer(problemId: string): Promise<{ name: string; da
 
 /** contributorsOf for one problem, cached like its page: until the problem or what users added to it changes. */
 export async function getContributors(problemId: string): Promise<Contributor[]> {
-  "use cache";
+  "use cache: remote";
   cacheLife("max");
   cacheTag(communityTag(problemId), "community");
   if (!isDbConfigured()) return [];

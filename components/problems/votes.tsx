@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, type ReactNode, use, useEffect, useState, useTransition } from "react";
 import { castVote, type Vote, type VotesSnapshot } from "@/lib/actions/votes";
 import { completeProfileHref } from "@/lib/auth/profile-rules";
+import { useSignInStatePromise } from "@/components/submissions/signed-in";
 import { cn } from "@/lib/cn";
 import type { Votes } from "@/lib/data/community";
 
@@ -11,22 +12,31 @@ type Store = VotesSnapshot & { set: (id: string, votes: Votes, mine: Vote) => vo
 
 const VotesContext = createContext<Store | undefined>(undefined);
 
+/** For a visitor who is not signed in: the cached scores, and voting leads to the sign-in. */
+const SIGNED_OUT: VotesSnapshot = { signedIn: false, complete: false, votes: {}, mine: {}, own: [] };
+
 /**
- * Around the pages that show a problem's contributions. They are cached for everyone, with the scores as they
- * were; this loads the scores as they are now, and the visitor's own votes, for the VoteControls inside.
+ * Around the pages that show a problem's contributions. They are cached for everyone, with the scores as they are
+ * (every vote renews the cache). For a signed-in visitor, this loads their own votes, and which contributions are
+ * theirs, for the VoteControls inside; other visitors cost no request and no database query.
  */
 export function VotesProvider({ problemId, children }: { problemId: string; children: ReactNode }) {
   const [snapshot, setSnapshot] = useState<VotesSnapshot>();
+  const signInState = useSignInStatePromise();
   useEffect(() => {
     let current = true;
-    fetch(`/api/votes?problem=${problemId}`)
-      .then((r) => (r.ok ? (r.json() as Promise<VotesSnapshot>) : undefined))
+    (signInState ?? Promise.resolve("ready"))
+      .then(async (state) => {
+        if (state === "signed-out") return SIGNED_OUT;
+        const r = await fetch(`/api/votes?problem=${problemId}`);
+        return r.ok ? ((await r.json()) as VotesSnapshot) : undefined;
+      })
       .then((s) => current && s && setSnapshot(s))
       .catch(() => {});
     return () => {
       current = false;
     };
-  }, [problemId]);
+  }, [problemId, signInState]);
 
   const set = (id: string, votes: Votes, mine: Vote) =>
     setSnapshot((s) => {

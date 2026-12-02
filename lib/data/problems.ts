@@ -70,7 +70,7 @@ function toProblem(r: typeof problem.$inferSelect): Problem {
 
 /** All problems, published and additional, sorted by number. Cached until the "problems" tag is invalidated. */
 export async function getProblems(): Promise<Problem[]> {
-  "use cache";
+  "use cache: remote";
   cacheLife("max");
   cacheTag("problems");
   if (!isDbConfigured()) return [];

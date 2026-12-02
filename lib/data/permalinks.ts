@@ -153,7 +153,7 @@ export async function getVersions(problemId: string): Promise<VersionSummary[]> 
 
 /** getVersions, cached for the versions page: versions only change together with the problem ("problems"). */
 export async function getCachedVersions(problemId: string): Promise<VersionSummary[]> {
-  "use cache";
+  "use cache: remote";
   cacheLife("max");
   cacheTag("problems");
   return isDbConfigured() ? getVersions(problemId) : [];
@@ -216,7 +216,7 @@ export type Resolved =
  * blog posts or the contributions on the problem change.
  */
 export async function resolvePermalink(key: string): Promise<Resolved | undefined> {
-  "use cache";
+  "use cache: remote";
   cacheLife("max");
   cacheTag(PERMALINKS_TAG, "problems", BLOG_TAG, "community");
   const parsed = parsePermalinkKey(key);

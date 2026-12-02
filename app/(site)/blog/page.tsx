@@ -23,7 +23,7 @@ const IDEAS = [
 
 /** Cached until a post is published or taken down, or a comment on one is approved. */
 export default async function BlogPage() {
-  "use cache";
+  "use cache: remote";
   cacheLife("max");
   cacheTag(BLOG_TAG);
 

@@ -19,23 +19,34 @@ export type CurrentUser = {
   gaps: ProfileGap[];
   /** A full name and a confirmed email address (lib/auth/profile.ts): may submit, comment, vote and upload. */
   complete: boolean;
+  /** The session cookie said the account was not complete, so it was read from the database (see SessionRefresh). */
+  readFresh: boolean;
 };
 
 /**
  * The signed-in user, or null.
- * Visitors without a session cookie cost no database query; signed-in ones cost one session lookup (and one for the
- * sign-in methods, if their address is not institutional), once per request however many parts of the page ask.
+ * Visitors without a session cookie cost no database query; signed-in ones usually none either, as the session is
+ * read from its cookie cache. Once per request however many parts of the page ask.
  */
 export const getCurrentUser = cache(async function getCurrentUser(): Promise<CurrentUser | null> {
   // Request time only. Without this, Next.js pre-runs the session lookup while prerendering
   // with the session cookie, and Better Auth's expiry check (`new Date()`) and database query
   // fail there.
   await connection();
-  const session = await auth.api.getSession({ headers: await headers() });
+  const requestHeaders = await headers();
+  let session = await auth.api.getSession({ headers: requestHeaders });
+  let gaps = session ? await accountGaps(session.user) : [];
+  // The session usually comes from its cookie (session.cookieCache in lib/auth/index.tsx), which may be a few days
+  // old. An account that was not complete then may be by now, e.g. with an address confirmed in another browser:
+  // such accounts are read from the database instead, until SessionRefresh renews the cookie.
+  const readFresh = !!session && gaps.length > 0;
+  if (readFresh) {
+    session = await auth.api.getSession({ headers: requestHeaders, query: { disableCookieCache: true } });
+    gaps = session ? await accountGaps(session.user) : [];
+  }
   if (!session || session.user.banned) return null;
-  const { id, name, email, emailVerified, role } = session.user;
-  const gaps = await accountGaps({ id, name, email, emailVerified });
-  return { id, name, email, role: (role as Role | null | undefined) ?? "user", gaps, complete: !gaps.length };
+  const { id, name, email, role } = session.user;
+  return { id, name, email, role: (role as Role | null | undefined) ?? "user", gaps, complete: !gaps.length, readFresh };
 });
 
 /** The visitor's SignInState, for SignedInProvider. */

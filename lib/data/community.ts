@@ -21,7 +21,7 @@ export type CommunityCounts = Record<string, { contributions: number; comments: 
 
 /** Approved contributions and comments per problem id and per blog post id, for the lists. */
 export async function getCommunityCounts(): Promise<CommunityCounts> {
-  "use cache";
+  "use cache: remote";
   cacheLife("max");
   cacheTag(COUNTS_TAG, "community");
   if (!isDbConfigured()) return {};
@@ -151,7 +151,7 @@ export async function getResultLinks(problemId: string) {
 
 /** getApprovedContributions, cached like the problem page, for the pages that list them (/problems/<slug>/contributions). */
 export async function getCachedContributions(problemId: string): Promise<ApprovedContribution[]> {
-  "use cache";
+  "use cache: remote";
   cacheLife("max");
   cacheTag(communityTag(problemId), "community");
   return isDbConfigured() ? getApprovedContributions(problemId) : [];

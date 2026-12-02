@@ -36,8 +36,9 @@ const mono = localFont({
 });
 
 // Every page is rendered in full on the server before it is sent, instead of a prerendered shell with
-// loading states that stream in. The data behind the pages is cached ("use cache" in lib/data and the
-// problem page), so a render costs no database query unless something changed.
+// loading states that stream in. The data behind the pages is cached in the platform's shared cache ("use cache:
+// remote" in lib/data and the problem page; on Vercel its Runtime Cache, as the default in-memory cache does not
+// outlive a serverless instance), so a render costs no database query unless something changed.
 export const instant = false;
 
 export const metadata: Metadata = {

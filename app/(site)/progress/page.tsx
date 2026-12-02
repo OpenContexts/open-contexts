@@ -27,7 +27,7 @@ const RECENT = 6;
 export default async function ProgressPage() {
   // Cached as a whole, including today's date: it is recomputed daily and whenever a problem changes; hourly before
   // the site goes live, so that the chart appears soon after.
-  "use cache";
+  "use cache: remote";
   const today = aoeDate();
   const live = today >= SITE.launch;
   if (live) cacheLife("days");

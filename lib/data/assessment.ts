@@ -27,7 +27,7 @@ export type AssessmentFigures = {
 
 /** The figures for the problems on the list (`problemIds`); recomputed hourly and after moderation decisions. */
 export async function getAssessmentFigures(problemIds: string[]): Promise<AssessmentFigures> {
-  "use cache";
+  "use cache: remote";
   cacheLife("hours");
   cacheTag(COUNTS_TAG, "problems", BLOG_TAG);
   const figures = { researchers: 0, institutions: 0, active: 0, problems: problemIds.length, countries: {}, unplaced: 0 };

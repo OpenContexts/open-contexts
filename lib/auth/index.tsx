@@ -17,7 +17,7 @@ import { isGitHubConfigured } from "./github";
 import { isInstitutionalEmail } from "./institutional";
 import { isOrcidConfigured, isPlaceholderEmail, orcidProvider } from "./orcid";
 import { BLOCKED_MESSAGE, INSTITUTIONAL_EMAIL_ERROR, INSTITUTIONAL_EMAIL_MESSAGE } from "./institutional-messages";
-import { isUsableEmail } from "./profile";
+import { isUsableEmail, signInMethodsTag } from "./profile";
 import { FULL_NAME_ERROR, FULL_NAME_MESSAGE, isFullName } from "./profile-rules";
 
 const isListedModerator = (u: Record<string, unknown>) => MODERATOR_ROLES.includes(u.role as Role) && !u.banned;
@@ -52,6 +52,16 @@ export const auth = betterAuth({
     },
   },
   socialProviders: github ? { github } : {},
+  session: {
+    // Signed-in visitors would otherwise cost a database query on every page. The session and user are kept in a
+    // signed cookie for a day, read without the database. The price: changes made elsewhere (a role, a block, a
+    // sign-out on another device) reach the browser only when the day is up or the person signs in again. Their own
+    // changes (name, email) update the cookie at once, and accounts that are not complete yet are always read fresh
+    // (getCurrentUser). The session itself lasts 30 days from the last refresh; SessionRefresh renews both.
+    expiresIn: 30 * 24 * 60 * 60,
+    updateAge: 24 * 60 * 60,
+    cookieCache: { enabled: true, maxAge: 1 * 24 * 60 * 60 },
+  },
   account: {
     accountLinking: {
       // Lets a signed-in user connect ORCID or GitHub on /account although that account has another email address
@@ -81,6 +91,12 @@ export const auth = betterAuth({
   // Changes made through Better Auth itself (its update-user endpoint, the admin plugin's set-role,
   // ban-user, …) rather than the dashboard's actions, which refresh the list themselves.
   databaseHooks: {
+    // Whether an account may use any email address depends on its sign-in methods (acceptsAnyEmail, cached).
+    account: {
+      create: { after: async (a) => revalidateTag(signInMethodsTag(a.userId), { expire: 0 }) },
+      update: { after: async (a) => revalidateTag(signInMethodsTag(a.userId), { expire: 0 }) },
+      delete: { after: async (a) => revalidateTag(signInMethodsTag(a.userId), { expire: 0 }) },
+    },
     user: {
       update: {
         after: async (u, context) => {

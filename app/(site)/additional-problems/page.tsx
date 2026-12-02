@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 /** Accepted problems outside the published list. Cached until a problem changes, like /problems. */
 export default async function AdditionalProblemsPage() {
-  "use cache";
+  "use cache: remote";
   cacheLife("max");
   cacheTag("problems");
 

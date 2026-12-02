@@ -14,6 +14,11 @@ export function SignedInProvider({ state, children }: { state: Promise<SignInSta
   return <SignedInContext value={state}>{children}</SignedInContext>;
 }
 
+/** The visitor's SignInState as the promise itself, to wait for without suspending; null outside a SignedInProvider. */
+export function useSignInStatePromise(): Promise<SignInState> | null {
+  return use(SignedInContext);
+}
+
 /** The visitor's SignInState; suspends until the page's session lookup is done, which it usually is. */
 export function useSignInState(): SignInState {
   const state = use(SignedInContext);

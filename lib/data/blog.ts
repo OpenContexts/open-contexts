@@ -27,7 +27,7 @@ export type Post = {
 
 /** Published posts, newest first. */
 export async function getPosts(): Promise<Post[]> {
-  "use cache";
+  "use cache: remote";
   cacheLife("max");
   cacheTag(BLOG_TAG);
   if (!isDbConfigured()) return [];

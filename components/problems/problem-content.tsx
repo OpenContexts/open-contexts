@@ -36,7 +36,7 @@ const HISTORY_SHOWN = 8;
  * moderation decisions). `commentBox` is passed through uncached, so it can depend on the visitor.
  */
 export async function ProblemContent({ id, commentBox }: { id: string; commentBox: ReactNode }) {
-  "use cache";
+  "use cache: remote";
   cacheLife("max");
   cacheTag(communityTag(id), "community");
 
