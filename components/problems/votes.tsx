@@ -25,7 +25,8 @@ export function VotesProvider({ problemId, children }: { problemId: string; chil
   const signInState = useSignInStatePromise();
   useEffect(() => {
     let current = true;
-    (signInState ?? Promise.resolve("ready"))
+    // Promise.resolve: the state comes from the server as React's thenable, whose then() returns no new promise.
+    Promise.resolve(signInState ?? "ready")
       .then(async (state) => {
         if (state === "signed-out") return SIGNED_OUT;
         const r = await fetch(`/api/votes?problem=${problemId}`);
