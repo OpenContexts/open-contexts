@@ -32,8 +32,7 @@ export default async function HomePage() {
         <h1 className="mb-1 text-[2rem] max-sm:text-[1.7rem]">{SITE.name}</h1>
         <p className="mb-4 text-[1.3rem] font-bold">{SITE.subtitle}</p>
         <p className="mx-auto max-w-140 text-[1.08rem] text-ink-muted">
-          Precisely stated open problems, worked on together by researchers and AI, with a live status and credit for
-          everyone who helps.
+          A collaborative human-AI effort in quantum foundations
         </p>
         <LaunchCountdown />
         <p className="mt-6 flex flex-wrap justify-center gap-3">

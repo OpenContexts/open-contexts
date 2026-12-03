@@ -37,7 +37,7 @@ export function LaunchCountdown() {
     <div className="mx-auto mt-7 max-w-140 border-y border-rule-strong py-4">
       <p className="mb-1 text-[0.8rem] font-bold tracking-[0.12em] text-gold-dark uppercase">Curation period</p>
       <p className="mb-3 text-[0.98rem] text-ink-muted">
-        We are currently curating the problem set. Until the accompanying paper appears on arXiv, contributions should be limited to improving existing problems and their background pages. Contributions open on {LAUNCH_DAY} (02:00 CET).
+        We are curating the problem set. Contributions open on {LAUNCH_DAY} at 02:00 CET; until the accompanying paper appears on the arXiv, please limit them to improving problem statements and their background
       </p>
       <p className="flex justify-center gap-6 max-sm:gap-4" aria-hidden={left === null || undefined}>
         {units.map((u) => (
