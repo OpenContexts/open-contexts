@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SITE } from "@/lib/site";
 
 /**
  * Keeps well-behaved crawlers on the public pages, which come from the cache: away from the pages behind a sign-in,
@@ -23,5 +24,6 @@ export default function robots(): MetadataRoute.Robots {
         "/problems/*/contribute",
       ],
     },
+    sitemap: `${SITE.url}/sitemap.xml`,
   };
 }
