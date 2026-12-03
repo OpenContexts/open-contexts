@@ -59,8 +59,7 @@ export function EditForm({
         </Field>
         <EditChanges original={problem} form={form} />
 
-        <h2 className="mt-7 font-sans text-sm font-bold">Credit</h2>
-        <Field label="Credit" htmlFor="credit" error={errorOf(state, "credit")} hint="Everyone who made this change, with affiliations if you like. Once accepted, the new version of the problem is credited to them.">
+        <Field label="Credit" htmlFor="credit" error={errorOf(state, "credit")} hint="Everyone who made this change, with affiliations if you like.">
           <Input id="credit" name="credit" defaultValue={valueOf(state, "credit", defaultCredit)} required />
         </Field>
         <ChoiceCards name="aiUse" legend="How much AI was used?" choices={AI_CHOICES} columns={1} defaultValue={valueOf(state, "aiUse", "none")} error={errorOf(state, "aiUse")} required />
