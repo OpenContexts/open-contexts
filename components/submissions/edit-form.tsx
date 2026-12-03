@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef } from "react";
 import { CitationsProvider } from "@/components/markdown/cite-autocomplete";
 import { type CitableReferences, MarkdownContent } from "@/components/markdown/markdown";
 import { MarkdownEditor } from "@/components/markdown/markdown-editor";
 import { ChoiceCards, Field, Input, SubmitButton } from "@/components/ui";
 import { errorOf, initialFormState, valueOf } from "@/lib/actions/form-state";
 import { submitRevision } from "@/lib/actions/submissions";
+import { EditChanges } from "./edit-changes";
 import { FormMessage, SubmissionReceived } from "./form-parts";
 import { AI_CHOICES } from "./result-form";
 
@@ -22,11 +23,12 @@ export function EditForm({
   statementLocked?: string;
 }) {
   const [state, action] = useActionState(submitRevision, initialFormState);
+  const form = useRef<HTMLFormElement>(null);
   if (state.status === "success") return <SubmissionReceived noun="suggested edit" back={{ href: `/problems/${problem.slug}`, label: "back to the problem" }} />;
 
   return (
     <CitationsProvider references={problem.references}>
-      <form action={action}>
+      <form action={action} ref={form}>
         <input type="hidden" name="problemSlug" value={problem.slug} />
         <input type="hidden" name="baseVersion" value={problem.version} />
         <FormMessage state={state} />
@@ -55,6 +57,7 @@ export function EditForm({
         <Field label="Background, relevance and significance" htmlFor="body" error={errorOf(state, "body")} hint="Use “## Heading” to start a section.">
           <MarkdownEditor id="body" name="body" rows={18} images defaultValue={valueOf(state, "body", problem.body.trim())} invalid={!!errorOf(state, "body")} />
         </Field>
+        <EditChanges original={problem} form={form} />
 
         <h2 className="mt-7 font-sans text-sm font-bold">Credit</h2>
         <Field label="Credit" htmlFor="credit" error={errorOf(state, "credit")} hint="Everyone who made this change, with affiliations if you like. Once accepted, the new version of the problem is credited to them.">
