@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 /**
  * A figure as in the paper: the drawing, then its caption in small type, "Fig. 1:" standing out on the left and
  * the bold title and description justified beside it.
- */
+ 
 export function Figure({ number, title, children, caption, className }: { number?: number; title: string; children: ReactNode; caption?: ReactNode; className?: string }) {
   return (
     <figure className={cn("my-6", className)}>
@@ -15,6 +15,14 @@ export function Figure({ number, title, children, caption, className }: { number
           <strong className="text-ink">{title}.</strong> {caption}
         </span>
       </figcaption>
+    </figure>
+  );
+}*/
+
+export function Figure({ children, className }: { number?: number; title?: string; children: ReactNode; caption?: ReactNode; className?: string }) {
+  return (
+    <figure className={cn("my-6", className)}>
+      {children}
     </figure>
   );
 }

@@ -80,7 +80,7 @@ export default async function HomePage() {
       </p>
 
       <SectionTitle id="how-it-works" className="scroll-mt-6">
-        III. How it works
+        III. Workflow and status updates
       </SectionTitle>
       <p className="mx-auto -mt-2 mb-2 max-w-140 text-center text-ink-muted">
         A claimed solution is digested by the community, with or without AI, aiming at human understanding and a
