@@ -43,7 +43,7 @@ This is the most open-ended and conceptually demanding of the three goals. A maj
   {
     id: "applications",
     numeral: "III",
-    title: "Useful applications",
+    title: "Finding useful applications",
     summary:
       "Make the failure of classicality, as captured by generalized noncontextuality, a certified and quantified resource, witnessed in experiments and tied to the advantages that quantum devices offer.",
     description: String.raw`Advances in quantum foundations, with Bell's theorem as the paradigm, offer more than conceptual clarity about nonclassicality: they provide applications. The same holds for generalized contextuality, a significant part of whose literature studies how contextuality yields advantages in tasks, most notably for benchmarking the nonclassicality of physical devices. The goal is organized around two themes.
