@@ -175,9 +175,9 @@ function Pace({ value, label, count }: { value: number | null; label: string; co
 function TargetBars({ figures: f, className }: { figures: AssessmentFigures; className?: string }) {
   const share = f.problems ? Math.round((100 * f.active) / f.problems) : 0;
   const targets = [
-    { value: f.researchers, goal: 50, figure: `${f.researchers}`, target: "≥ 50", label: "researchers contributed" },
-    { value: f.institutions, goal: 10, figure: `${f.institutions}`, target: "≥ 10", label: "institutions took part", note: "which we know for sure." },
-    { value: share, goal: 50, figure: `${share} %`, target: "≥ 50 %", label: "of the problems got a submission or comment", note: `${f.active} of ${plural(f.problems, "problem")}` },
+    { value: f.researchers, goal: 100, figure: `${f.researchers}`, target: "≥ 100", label: "researchers contributed" },
+    { value: f.institutions, goal: 30, figure: `${f.institutions}`, target: "≥ 30", label: "institutions took part", note: "which we know for sure." },
+    { value: share, goal: 100, figure: `${share} %`, target: "100 %", label: "of the problems got a submission or comment", note: `${f.active} of ${plural(f.problems, "problem")}` },
   ];
   return (
     <ul className={cn("mx-auto grid max-w-170 gap-3 sm:grid-cols-3", className)}>

@@ -36,9 +36,9 @@ export function PermalinkKeys({ host }: { host: string }) {
 /** The targets of the one-year assessment, fixed in advance in the companion paper: three figures on a line. */
 export function AssessmentTargets({ className }: { className?: string }) {
   const targets = [
-    { n: "≥ 50", text: "researchers contributed" },
-    { n: "≥ 10", text: "institutions took part" },
-    { n: "≥ 50 %", text: "of the problems got a submission or comment" },
+    { n: "≥1050", text: "researchers contributed" },
+    { n: "≥ 30", text: "institutions took part" },
+    { n: "100 %", text: "of the problems got a submission or comment" },
   ];
   return (
     <ul className={cn("mx-auto flex max-w-170 flex-wrap justify-center gap-2", className)}>

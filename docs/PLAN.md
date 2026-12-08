@@ -247,8 +247,8 @@ database migration.
   - how much of each advance came from humans, AI or both (from the AI-use field);
   - the share of partial results discussed here before they appeared as preprints;
   - whether manuscripts that resolve listed problems cite the database.
-- [ ] The success thresholds, once the moderation team has agreed on them (draft: 20 researchers from 10
-      institutions; 50% of problems with a submission; 30% advanced and 10% solved).
+- [ ] The success thresholds, once the moderation team has agreed on them (draft: 100 researchers from 30
+      institutions; 100% of problems with a submission).
 - [ ] An optional, private question for contributors on their access to frontier AI models, to measure
       participation without such access.
 - [ ] Data for the one-year assessment report: timestamps of every status change (already recorded),
