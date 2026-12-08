@@ -129,24 +129,30 @@ export function databaseBibtex({ origin, today }: CiteContext): string {
   ]);
 }
 
-/** The companion paper's entry, from SITE.paper. What is not known yet stays an empty field, to be filled in there. */
+/**
+ * The companion paper's entry, from SITE.paper: an arXiv preprint (@misc, as the arXiv gives it) until it has a
+ * journal, then an @article that keeps the arXiv number. Fields not known are left out.
+ */
 export function paperBibtex(): string {
   const { title, year, url, bibtex: b } = SITE.paper;
+  const field = (value: string) => (value ? `{${value}}` : undefined);
+  const published = !!b.journal;
   return entry(
     b.key,
     [
-      ["author", `{${b.author}}`],
+      ["author", field(b.author.join(" and "))],
       ["title", `{{${escape(title)}}}`],
-      ["journal", `{${b.journal}}`],
-      ["volume", `{${b.volume}}`],
-      ["pages", `{${b.pages}}`],
-      ["year", `{${year}}`],
-      ["doi", `{${b.doi}}`],
-      ["eprint", `{${b.eprint}}`],
-      ["archivePrefix", "{arXiv}"],
-      ["url", `{${url}}`],
+      ["journal", field(b.journal)],
+      ["volume", field(b.volume)],
+      ["pages", field(b.pages)],
+      ["year", field(year)],
+      ["doi", field(b.doi || (b.eprint && `10.48550/arXiv.${b.eprint}`))],
+      ["eprint", field(b.eprint)],
+      ["archivePrefix", b.eprint ? "{arXiv}" : undefined],
+      ["primaryClass", b.eprint ? field(b.primaryClass) : undefined],
+      ["url", field(url)],
     ],
-    "article",
+    published ? "article" : "misc",
   );
 }
 

@@ -139,7 +139,7 @@ export default function AboutPage() {
               )}
               , {SITE.paper.authors} ({SITE.paper.year})
             </span>
-            {SITE.name} I runs for one year on a fixed list, and is then assessed publicly.
+            {SITE.name} runs for one year on a fixed list, and is then assessed publicly.
           </>
         }
       >

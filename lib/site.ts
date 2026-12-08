@@ -18,18 +18,50 @@ export const SITE = {
     title: "Accelerating research through human-AI collaboration: A case study in quantum foundations",
     authors: "Wagner et al.",
     year: "2026",
-    url: "",
-    /** For its BibTeX entry on /about (paperBibtex). Fill in what is known; empty fields are left empty in the entry. */
+    url: "https://arxiv.org/abs/2612.XXXXX",
+    /** For its BibTeX entry on /about (paperBibtex). An arXiv preprint until `journal` is set; empty fields are left out. */
     bibtex: {
       key: "wagner2026accelerating",
-      /** BibTeX's author list: "Last, First and Last, First". */
-      author: "",
+      /** In the paper's order, each as BibTeX reads a name: "Last, First" (and "Last, Jr., First"). */
+      author: [
+        "Wagner, Rafael",
+        "Girardi, Elisabetta",
+        "Pietsch, Rudi B. P.",
+        "Selby, John H.",
+        "Bulling, Jan",
+        "Catani, Lorenzo",
+        "Roch i Carceller, Carles",
+        "Haas, Tobias",
+        "Schmid, David",
+        "Wójtowicz, Gabriela",
+        "Yīng, Yìlè",
+        "Baldijão, Roberto D.",
+        "Rossi, Vinicius Pretti",
+        "Dieguez, Pedro R.",
+        "Braasch, Jr., William F.",
+        "Walleghem, Laurens",
+        "Zhang, Yujie",
+        "Bharti, Kishor",
+        "Budroni, Costantino",
+        "Doosti, Mina",
+        "Zambrini Cruzeiro, Emmanuel",
+        "Shahandeh, Farid",
+        "Arvidsson-Shukur, David R. M.",
+        "Amaral, Bárbara",
+        "Huelga, Susana F.",
+        "Chabaud, Ulysse",
+        "Sainz, Ana Belén",
+        "Yunger Halpern, Nicole",
+        "Plenio, Martin B.",
+      ],
       journal: "",
       volume: "",
       pages: "",
+      /** The journal's DOI once published; until then the arXiv's own (10.48550/arXiv.<eprint>) is used. */
       doi: "",
-      /** The arXiv number, e.g. "2601.01234". */
-      eprint: "",
+      /** The arXiv number, e.g. "2601.01234", and its primary category. */
+      eprint: "2612.XXXXX",
+      primaryClass: "quant-ph??????",
     },
   },
 } as const;
