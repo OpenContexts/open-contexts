@@ -33,7 +33,7 @@ export default async function BlogPage() {
     <>
       <PageTitle>Blog</PageTitle>
       <p className="mx-auto mb-8 max-w-140 text-center text-ink-muted">
-        Informal writing on the problems and on generalized contextuality, by the community.
+        Share your views
       </p>
       <PostList posts={posts} featured="Latest post" empty="No posts yet. Be the first to write one." />
 
