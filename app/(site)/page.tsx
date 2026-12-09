@@ -1,13 +1,11 @@
 import Form from "next/form";
 import Link from "next/link";
-import { connection } from "next/server";
 import { PostList } from "@/components/blog/post-list";
 import { GoalDiagram } from "@/components/explainers/goal-diagram";
 import { LaunchCountdown } from "@/components/layout/launch-countdown";
 import { Figure } from "@/components/explainers/figure";
 import { FeatureExplorer } from "@/components/explainers/feature-explorer";
 import { WorkflowFigure } from "@/components/explainers/workflow-figure";
-import { ProblemBox } from "@/components/problems/problem-box";
 import { ProblemList } from "@/components/problems/problem-list";
 import { Button, ButtonLink, Input, SectionTitle } from "@/components/ui";
 import { featuredPost, getPosts } from "@/lib/data/blog";
@@ -18,10 +16,6 @@ export default async function HomePage() {
   const [problems, posts] = await Promise.all([getPublishedProblems(), getPosts()]);
   // The one post the moderators chose for the home page (or the newest, while none is chosen).
   const post = featuredPost(posts);
-  const open = problems.filter((p) => p.status === "open");
-
-  await connection(); // a new pick per request, never one frozen into a prerender
-  const random = pickRandom(open);
 
   const count = (status: string) => problems.filter((p) => p.status === status).length;
   const recent = [...problems].sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, 3);
@@ -68,10 +62,7 @@ export default async function HomePage() {
         <Button type="submit">Search</Button>
       </Form>
 
-      <SectionTitle>I. A random open problem</SectionTitle>
-      {random ? <ProblemBox problem={random} preview /> : <p className="text-ink-muted">No open problems yet.</p>}
-
-      <SectionTitle>II. Recently updated</SectionTitle>
+      <SectionTitle>I. Recently updated</SectionTitle>
       <ProblemList problems={recent} />
       <p className="mt-2 text-right text-sm">
         <Link href="/problems?sort=date" className="text-brand hover:underline">
@@ -80,7 +71,7 @@ export default async function HomePage() {
       </p>
 
       <SectionTitle id="how-it-works" className="scroll-mt-6">
-        III. Workflow and status updates
+        II. Workflow and status updates
       </SectionTitle>
       <p className="mx-auto -mt-2 mb-2 max-w-140 text-center text-ink-muted">
         A claimed solution is digested by the community, with or without AI, aiming at human understanding and a
@@ -99,7 +90,7 @@ export default async function HomePage() {
         <WorkflowFigure />
       </Figure>
 
-      <SectionTitle>IV. Three long-term goals</SectionTitle>
+      <SectionTitle>III. Three long-term goals</SectionTitle>
       <p className="mx-auto -mt-2 mb-6 max-w-140 text-center text-ink-muted">
         Every problem grows from at least one goal of the{" "}
         <Link href="/agenda" className="text-brand hover:underline">
@@ -115,7 +106,7 @@ export default async function HomePage() {
         <GoalDiagram />
       </Figure>
 
-      <SectionTitle>V. What the database records</SectionTitle>
+      <SectionTitle>IV. What the database records</SectionTitle>
       <FeatureExplorer />
       <p className="mt-6 text-center">
         <ButtonLink href="/contribute" variant="secondary">
@@ -123,7 +114,7 @@ export default async function HomePage() {
         </ButtonLink>
       </p>
 
-      <SectionTitle>VI. From the blog</SectionTitle>
+      <SectionTitle>V. From the blog</SectionTitle>
       <PostList posts={post ? [post] : []} featured={post?.featured ? "Featured post" : "Latest post"} empty="No posts yet." />
       {posts.length > 0 && (
         <p className="-mt-3 text-right text-sm">
@@ -148,8 +139,4 @@ function PaperLink() {
       companion paper
     </Link>
   );
-}
-
-function pickRandom<T>(items: T[]): T | undefined {
-  return items[Math.floor(Math.random() * items.length)];
 }
