@@ -15,10 +15,10 @@ export const metadata: Metadata = {
 
 /** What a post can be about. */
 const IDEAS = [
-  { icon: "◎", title: "An overview", text: "of a problem, a goal or a line of work" },
-  { icon: "∴", title: "The story behind a result", text: "how it was found, what it took" },
-  { icon: "→", title: "Open directions", text: "questions not yet ready to be problems" },
-  { icon: "¶", title: "A report", text: "from a meeting, a workshop or a talk" },
+  { icon: "◎", title: "An overview...", text: "...of a problem, of a goal, or of a line of work" },
+  { icon: "∴", title: "An opinion...", text: "...about AI, or about the future of research" },
+  { icon: "→", title: "Open directions...", text: "...for future questions or broader programs" },
+  { icon: "¶", title: "A report...", text: "...from a meeting, a workshop, or a talk" },
 ];
 
 /** Cached until a post is published or taken down, or a comment on one is approved. */
@@ -28,6 +28,7 @@ export default async function BlogPage() {
   cacheTag(BLOG_TAG);
 
   const posts = await getPosts();
+
   return (
     <>
       <PageTitle>Blog</PageTitle>
@@ -37,17 +38,10 @@ export default async function BlogPage() {
       <PostList posts={posts} featured="Latest post" empty="No posts yet. Be the first to write one." />
 
       {/* The list ends in a rule of its own, so this section does without its top rule. */}
-      <Section title="Write a post" intro="Anyone signed in can write one. A moderator reads it before it appears, as with every contribution." className="mt-12 border-t-0 pt-0">
+      <Section title="Write a post" intro="Anyone signed in can write one! Blog posts can tell things such as:" className="mt-12 border-t-0 pt-0">
         <Tiles items={IDEAS} columns={4} />
         <p className="mt-7 text-center">
           <ButtonLink href="/blog/new">Write a post</ButtonLink>
-        </p>
-        <p className="mt-3 text-center text-sm text-ink-subtle">
-          Markdown with LaTeX, and references you can cite (see{" "}
-          <Link href="/contribute#formatting" className="text-brand hover:underline">
-            formatting
-          </Link>
-          ).
         </p>
       </Section>
     </>
