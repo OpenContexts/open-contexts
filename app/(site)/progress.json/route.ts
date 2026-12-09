@@ -19,10 +19,9 @@ export async function GET() {
 /** Cached like the progress page: recomputed daily and whenever a problem changes. */
 async function progressData() {
   "use cache: remote";
-  const today = aoeDate();
-  if (today >= SITE.launch) cacheLife("days");
-  else cacheLife("hours");
+  cacheLife("days");
   cacheTag("problems");
+  const today = aoeDate();
 
   const problems = await getPublishedProblems();
   const origin = siteOrigin();

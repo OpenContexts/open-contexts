@@ -13,7 +13,7 @@ import { SolutionSummary } from "@/components/problems/solution-summary";
 import { versionCredit } from "@/components/problems/version-list";
 import { StatusBadge } from "@/components/problems/status";
 import { ContributeBox } from "@/components/submissions/contribute-options";
-import { ButtonAnchor, ButtonLink, Chip, ChipList, DownloadIcon, ExpandableList, FramedBox, PartTitle, toneColors } from "@/components/ui";
+import { ButtonAnchor, ButtonLink, Chip, ChipList, Clamped, DownloadIcon, ExpandableList, FramedBox, PartTitle, toneColors } from "@/components/ui";
 import { getAgendaItem } from "@/lib/agenda";
 import { siteOrigin } from "@/lib/cite";
 import { type ApprovedContribution, communityTag, getApprovedComments, getApprovedContributions } from "@/lib/data/community";
@@ -26,6 +26,9 @@ import { SITE } from "@/lib/site";
 import { aoeDate, formatDate, formatNames, formatTime } from "@/lib/format";
 import { entryTime } from "@/lib/history-time";
 import { permalinkPath, problemKey } from "@/lib/permalinks";
+
+/** How many lines of the text below the statement show until "Read more". */
+const BODY_LINES = 20;
 
 /** How many entries of the history show before "Show more"; the newest. */
 const HISTORY_SHOWN = 8;
@@ -101,7 +104,10 @@ export async function ProblemContent({ id, commentBox }: { id: string; commentBo
 
       <SolutionSummary contributions={contributions} slug={problem.slug} status={problem.status} />
 
-      <MarkdownContent source={problem.body} references={problem.references} className="lettered" />
+      {/* The background, relevance and significance: long, so cut to their first lines until "Read more" opens them in place. */}
+      <Clamped lines={BODY_LINES}>
+        <MarkdownContent source={problem.body} references={problem.references} className="lettered" />
+      </Clamped>
 
       {problem.tags.length > 0 && (
         <ChipList className="mt-6">

@@ -25,14 +25,11 @@ const BAR: Record<ProblemStatus, string> = { open: "bg-brand-strong", "under-rev
 const RECENT = 6;
 
 export default async function ProgressPage() {
-  // Cached as a whole, including today's date: it is recomputed daily and whenever a problem changes; hourly before
-  // the site goes live, so that the chart appears soon after.
+  // Cached as a whole, including today's date: it is recomputed daily and whenever a problem changes.
   "use cache: remote";
-  const today = aoeDate();
-  const live = today >= SITE.launch;
-  if (live) cacheLife("days");
-  else cacheLife("hours");
+  cacheLife("days");
   cacheTag("problems");
+  const today = aoeDate();
 
   const problems = await getPublishedProblems();
   const rows = statusTimeline(problems, today);
@@ -47,12 +44,8 @@ export default async function ProgressPage() {
       ) : (
         <>
           <p className="mx-auto max-w-140 text-center text-ink-muted">
-            {live ? (
-              <>How the list has moved since it went live on {formatDate(SITE.launch)}, drawn</>
-            ) : (
-              <>How the list moves once it goes live on {formatDate(SITE.launch)}, drawn</>
-            )}{" "}
-            from the dated status changes in each problem&apos;s history.
+            How the list has moved since it went live on {formatDate(SITE.launch)}, drawn from the dated status changes
+            in each problem&apos;s history.
           </p>
 
           <Section title="The list today">
@@ -60,11 +53,7 @@ export default async function ProgressPage() {
           </Section>
 
           <Section title="Over time" intro="Each line steps on the day a status changed. A problem counts from the day it was published.">
-            {live ? (
-              <StatusChart rows={rows} today={today} />
-            ) : (
-              <p className="my-6 text-center text-ink-muted">The chart starts on {formatDate(SITE.launch)}, when the list goes live.</p>
-            )}
+            <StatusChart rows={rows} today={today} />
             <p className="text-center text-sm">
               <a href="/progress.json" download="opencontexts-progress.json" className="text-brand hover:underline">
                 Download the data (JSON)

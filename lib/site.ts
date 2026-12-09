@@ -9,8 +9,8 @@ export const SITE = {
   repo: "https://github.com/OpenContexts/open-contexts",
   contact: "rafael.wagner@uni-ulm.de",
   /**
-   * The day the site goes live ("YYYY-MM-DD"), at midnight in Germany (CET). The progress page counts from it: problems
-   * listed before count from this day. Until then, the home page counts down to it (LaunchCountdown).
+   * The day the site went live ("YYYY-MM-DD"). The progress page counts from it: problems listed before count from
+   * this day.
    */
   launch: "2026-12-09",
   /** The companion paper that sets out the methodology. Pages link to it once `url` is set. */

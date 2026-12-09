@@ -42,12 +42,13 @@ export function Clamped({ lines = 5, more, className, children }: { lines?: numb
         ref={ref}
         style={open ? undefined : { maxHeight: `${lines}lh` }}
         onClick={clamped ? () => setOpen(true) : undefined}
-        className={cn("overflow-hidden", clamped && "cursor-pointer [mask-image:linear-gradient(to_bottom,black_55%,transparent)]")}
+        // Printed in full: paper has no button to open the rest.
+        className={cn("overflow-hidden print:!max-h-none print:[mask-image:none]", clamped && "cursor-pointer [mask-image:linear-gradient(to_bottom,black_55%,transparent)]")}
       >
         {children}
       </div>
       {(clamped || open) && (
-        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="mt-0.5 cursor-pointer text-sm text-brand hover:underline">
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="mt-0.5 cursor-pointer text-sm text-brand hover:underline print:hidden">
           {open ? "Show less" : "Read more"}
         </button>
       )}
