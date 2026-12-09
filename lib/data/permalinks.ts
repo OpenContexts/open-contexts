@@ -212,10 +212,33 @@ export type Resolved =
   | { type: "gone"; key: string };
 
 /**
- * What a key points to; undefined for a key that was never given. Cached until the key list, the problems, the
- * blog posts or the contributions on the problem change.
+ * Every key ever given: those of the problems, contributions and posts, and those of the problem versions. In one
+ * cached list, so that a made-up key (e.g. from a bot trying numbers) is turned away without a query and without a
+ * cache entry of its own. Renewed with every new key (PERMALINKS_TAG) and every new version ("problems").
  */
+async function knownKeys(): Promise<string[]> {
+  "use cache: remote";
+  cacheLife("max");
+  cacheTag(PERMALINKS_TAG, "problems");
+  if (!isDbConfigured()) return [];
+  const [links, versions] = await db.batch([
+    db.select({ key: permalink.key }).from(permalink),
+    db.select({ number: problemVersion.problemNumber, version: problemVersion.version }).from(problemVersion),
+  ]);
+  return [...links.map((l) => l.key), ...versions.map((v) => versionKey(v.number, v.version))];
+}
+
+/** What a key points to; undefined for a key that was never given, which costs no query (knownKeys). */
 export async function resolvePermalink(key: string): Promise<Resolved | undefined> {
+  if (!parsePermalinkKey(key) || !(await knownKeys()).includes(key)) return undefined;
+  return resolveKnownKey(key);
+}
+
+/**
+ * resolvePermalink for a key that was given. Cached until the key list, the problems, the blog posts or the
+ * contributions on the problem change.
+ */
+async function resolveKnownKey(key: string): Promise<Resolved | undefined> {
   "use cache: remote";
   cacheLife("max");
   cacheTag(PERMALINKS_TAG, "problems", BLOG_TAG, "community");
