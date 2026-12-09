@@ -12,6 +12,8 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { and, count, eq, gt } from "drizzle-orm";
 import { revalidateTag } from "next/cache";
+import { ownAvatar } from "@/lib/avatars";
+import { deleteAvatarFile, storedImage } from "@/lib/data/avatars";
 import { db } from "@/lib/db";
 import { signInMethodsTag } from "./profile";
 import {
@@ -136,10 +138,15 @@ export async function readMergeToken(token: string): Promise<{ from: string; to:
  * The caller has run checkMerge again just before.
  */
 export async function mergeAccounts(token: string, fromId: string, toId: string): Promise<void> {
+  // The profile picture: the one of the account kept, or else the one of the account removed (lib/avatars.ts).
+  const [from, to] = await Promise.all([storedImage(fromId), storedImage(toId)]);
+  const adopt = !ownAvatar(to) && ownAvatar(from);
   await db.batch([
     db.update(account).set({ userId: toId, updatedAt: new Date() }).where(eq(account.userId, fromId)),
+    ...(adopt ? [db.update(user).set({ image: adopt, updatedAt: new Date() }).where(eq(user.id, toId))] : []),
     db.delete(user).where(eq(user.id, fromId)),
     db.delete(verification).where(eq(verification.identifier, PREFIX + hash(token))),
   ]);
   revalidateTag(signInMethodsTag(toId), { expire: 0 });
+  if (!adopt) await deleteAvatarFile(from);
 }

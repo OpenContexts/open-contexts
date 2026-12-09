@@ -11,6 +11,7 @@ import { account } from "@/lib/db/schema";
 import { ConnectButton } from "../github-button";
 import { authErrorMessage, safeNext } from "../shared";
 import { ProfileForm } from "./profile-form";
+import { ProfilePicture } from "./profile-picture";
 
 export const metadata: Metadata = { title: "Your account", robots: { index: false } };
 
@@ -61,7 +62,8 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
         </Callout>
       )}
 
-      <h2 className="mt-8 mb-1 font-bold">Profile</h2>
+      <h2 className="mt-8 mb-3 font-bold">Profile</h2>
+      <ProfilePicture name={user.name} image={user.image} />
       <ProfileForm
         name={user.name}
         email={email}

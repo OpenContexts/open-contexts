@@ -7,6 +7,7 @@ import { admin, captcha, genericOAuth } from "better-auth/plugins";
 import { checkBotId } from "botid/server";
 import { revalidateTag } from "next/cache";
 import { MODERATOR_ROLES, type Role } from "@/lib/constants";
+import { deleteAvatarFile } from "@/lib/data/avatars";
 import { MODERATORS_TAG } from "@/lib/data/moderators";
 import { sweepUploads } from "@/lib/data/uploads";
 import { db, schema } from "@/lib/db";
@@ -106,8 +107,8 @@ export const auth = betterAuth({
       delete: {
         after: async (u) => {
           if (isListedModerator(u)) moderatorsChanged();
-          // The account's contributions went with it, and so may their images.
-          await sweepUploads();
+          // The account's contributions went with it, and so may their images; and its profile picture.
+          await Promise.all([sweepUploads(), deleteAvatarFile(u.image)]);
         },
       },
     },

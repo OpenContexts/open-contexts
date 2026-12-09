@@ -4,7 +4,7 @@
 import { type CitableReferences, MarkdownContent } from "@/components/markdown/markdown";
 import { CommentButton } from "@/components/submissions/comment-button";
 import type { CommentTarget } from "@/components/submissions/comment-target";
-import { Clamped, RecentItems } from "@/components/ui";
+import { Avatar, Clamped, RecentItems } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { Comment } from "@/lib/data/community";
 import { formatDate } from "@/lib/format";
@@ -33,14 +33,14 @@ export function CommentThread({
 }) {
   return (
     <li id={`comment-${c.id}`} className={cn("grid scroll-mt-6", compact ? "grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3" : "grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3.5", className)}>
-      <Initials name={c.author.name} size={compact ? "sm" : "md"} />
+      <Avatar name={c.author.name} image={c.author.image} className={AVATAR_SIZES[compact ? "sm" : "md"]} />
       <div className="min-w-0">
         <CommentBody comment={c} references={references} compact={compact} />
         {replies.length > 0 && (
           <RecentItems limit={SHOWN_REPLIES} noun={["reply", "replies"]} label={`Replies to ${c.author.name}`} className={compact ? "mt-2.5 space-y-2.5" : "mt-3 space-y-3.5"}>
             {replies.map((r) => (
               <li key={r.id} id={`comment-${r.id}`} className={cn("grid scroll-mt-6", compact ? "grid-cols-[1.4rem_minmax(0,1fr)] gap-x-2.5" : "grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3")}>
-                <Initials name={r.author.name} size={compact ? "xs" : "sm"} />
+                <Avatar name={r.author.name} image={r.author.image} className={AVATAR_SIZES[compact ? "xs" : "sm"]} />
                 <div className="min-w-0">
                   <CommentBody comment={r} references={references} compact={compact} />
                 </div>
@@ -68,13 +68,4 @@ function CommentBody({ comment: c, references, compact }: { comment: Comment; re
   );
 }
 
-const INITIALS_SIZES = { xs: "size-[1.4rem] text-[0.58rem]", sm: "size-7 text-[0.68rem]", md: "size-9 text-[0.8rem]" };
-
-function Initials({ name, size }: { name: string; size: keyof typeof INITIALS_SIZES }) {
-  const letters = name.split(/\s+/).filter(Boolean).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "?";
-  return (
-    <span aria-hidden className={cn("flex items-center justify-center rounded-full bg-surface font-sans font-bold text-ink-muted ring-1 ring-rule-strong", INITIALS_SIZES[size])}>
-      {letters}
-    </span>
-  );
-}
+const AVATAR_SIZES = { xs: "size-[1.4rem] text-[0.58rem]", sm: "size-7 text-[0.68rem]", md: "size-9 text-[0.8rem]" };

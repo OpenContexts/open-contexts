@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { blockUser, setUserRole, unblockUser, type UserActionResult } from "@/app/admin/users/actions";
+import { blockUser, removeUserPicture, setUserRole, unblockUser, type UserActionResult } from "@/app/admin/users/actions";
 import { AdminButton, AdminDialog, AdminTextarea, DialogActions, Pill, RowMenu, type RowMenuItem } from "@/components/admin/ui";
+import { ownAvatar } from "@/lib/avatars";
 import { ROLES, ROLE_DESCRIPTIONS, ROLE_LABELS, type Role } from "@/lib/constants";
 import { cn } from "@/lib/cn";
 
-type Target = { id: string; name: string; email: string; role: Role; banned: boolean };
-type Dialog = "role" | "block" | "unblock";
+type Target = { id: string; name: string; email: string; role: Role; banned: boolean; image?: string | null };
+type Dialog = "role" | "block" | "unblock" | "picture";
 
 function useUserAction(onDone: () => void) {
   const [pending, startTransition] = useTransition();
@@ -36,6 +37,7 @@ export function UserActions({ user }: { user: Target }) {
     user.banned
       ? { label: "Unblock…", onSelect: () => setDialog("unblock") }
       : { label: "Block…", onSelect: () => setDialog("block"), danger: true, disabled: user.role === "admin" ? "Admins cannot be blocked. Change their role first." : undefined },
+    ...(ownAvatar(user.image) ? [{ label: "Remove picture…", onSelect: () => setDialog("picture") }] : []),
   ];
 
   return (
@@ -49,6 +51,9 @@ export function UserActions({ user }: { user: Target }) {
       </AdminDialog>
       <AdminDialog open={dialog === "unblock"} onClose={close} title={`Unblock ${user.name}?`}>
         <UnblockForm user={user} onDone={close} />
+      </AdminDialog>
+      <AdminDialog open={dialog === "picture"} onClose={close} title={`Remove the picture of ${user.name}?`}>
+        <RemovePictureForm user={user} onDone={close} />
       </AdminDialog>
     </>
   );
@@ -163,6 +168,22 @@ function UnblockForm({ user, onDone }: { user: Target; onDone: () => void }) {
         <AdminButton onClick={onDone}>Cancel</AdminButton>
         <AdminButton type="submit" variant="primary" disabled={pending}>
           {pending ? "Unblocking…" : "Unblock user"}
+        </AdminButton>
+      </DialogActions>
+    </form>
+  );
+}
+
+function RemovePictureForm({ user, onDone }: { user: Target; onDone: () => void }) {
+  const { pending, error, run } = useUserAction(onDone);
+  return (
+    <form action={() => run(() => removeUserPicture({ userId: user.id }))}>
+      <p className="mt-1.5 text-zinc-600">Their initials show instead, everywhere on the site. They can upload another picture.</p>
+      <ErrorText error={error} />
+      <DialogActions>
+        <AdminButton onClick={onDone}>Cancel</AdminButton>
+        <AdminButton type="submit" variant="destructive" disabled={pending}>
+          {pending ? "Removing…" : "Remove picture"}
         </AdminButton>
       </DialogActions>
     </form>

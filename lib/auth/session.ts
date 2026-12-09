@@ -7,6 +7,7 @@ import { headers } from "next/headers";
 import { connection } from "next/server";
 import { MODERATOR_ROLES, type Role } from "@/lib/constants";
 import { auth } from "./index";
+import { ownAvatar } from "@/lib/avatars";
 import { accountGaps, type ProfileGap } from "./profile";
 import { completeProfileHref, type SignInState } from "./profile-rules";
 
@@ -15,6 +16,8 @@ export type CurrentUser = {
   name: string;
   email: string;
   role: Role;
+  /** The profile picture's address, if one was uploaded here (lib/avatars.ts). */
+  image?: string;
   /** What the account still needs before it may contribute (lib/auth/profile.ts); empty when complete. */
   gaps: ProfileGap[];
   /** A full name and a confirmed email address (lib/auth/profile.ts): may submit, comment, vote and upload. */
@@ -45,8 +48,8 @@ export const getCurrentUser = cache(async function getCurrentUser(): Promise<Cur
     gaps = session ? await accountGaps(session.user) : [];
   }
   if (!session || session.user.banned) return null;
-  const { id, name, email, role } = session.user;
-  return { id, name, email, role: (role as Role | null | undefined) ?? "user", gaps, complete: !gaps.length, readFresh };
+  const { id, name, email, role, image } = session.user;
+  return { id, name, email, role: (role as Role | null | undefined) ?? "user", image: ownAvatar(image), gaps, complete: !gaps.length, readFresh };
 });
 
 /** The visitor's SignInState, for SignedInProvider. */

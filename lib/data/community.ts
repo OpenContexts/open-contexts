@@ -47,7 +47,7 @@ export async function getApprovedComments(on: "problem" | "post" | "contribution
   const target = on === "problem" ? and(eq(comment.problemId, id), isNull(comment.contributionId)) : eq(on === "post" ? comment.postId : comment.contributionId, id);
   return db.query.comment.findMany({
     where: and(target, eq(comment.status, "approved")),
-    with: { author: { columns: { name: true } } },
+    with: { author: { columns: { name: true, image: true } } },
     orderBy: desc(comment.createdAt),
   });
 }
@@ -113,7 +113,7 @@ export async function getApprovedContributions(problemId: string) {
     results.length
       ? db.query.comment.findMany({
           where: and(inArray(comment.contributionId, results), eq(comment.status, "approved")),
-          with: { author: { columns: { name: true } } },
+          with: { author: { columns: { name: true, image: true } } },
           orderBy: desc(comment.createdAt),
         })
       : [],

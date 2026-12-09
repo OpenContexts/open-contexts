@@ -9,17 +9,9 @@ import { getCurrentUser, isModerator } from "@/lib/auth/session";
 import { isBlobConfigured, sweepUploadsLater } from "@/lib/data/uploads";
 import { db } from "@/lib/db";
 import { upload } from "@/lib/db/schema";
-import { IMAGE_DAILY_LIMIT, IMAGE_MAX_BYTES, IMAGE_TYPES, type ImageType } from "@/lib/images";
+import { IMAGE_DAILY_LIMIT, IMAGE_MAX_BYTES, IMAGE_TYPES, sniffImage } from "@/lib/images";
 
 export type UploadResult = { url: string; error?: never } | { error: string; url?: never };
-
-/** The format the file's first bytes show, which need not be the one it claims. */
-function sniff(bytes: Uint8Array): ImageType | undefined {
-  const ascii = (from: number, to: number) => String.fromCharCode(...bytes.subarray(from, to));
-  if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return "image/webp";
-  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
-  return undefined;
-}
 
 export async function uploadImage(formData: FormData): Promise<UploadResult> {
   const user = await getCurrentUser();
@@ -31,7 +23,7 @@ export async function uploadImage(formData: FormData): Promise<UploadResult> {
   if (!(file instanceof File) || !file.size) return { error: "No image arrived. Please try again." };
   if (file.size > IMAGE_MAX_BYTES) return { error: "This image is too large, even compressed. Please choose a smaller one." };
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const type = sniff(bytes);
+  const type = sniffImage(bytes);
   if (!type) return { error: "This file is not an image the site can store." };
 
   if (!isModerator(user)) {

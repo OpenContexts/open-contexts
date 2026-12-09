@@ -1,6 +1,7 @@
 // Basic, reusable, domain-agnostic UI elements. Feature components live in components/<feature>.
 export { ActionCard, ActionCardGrid } from "./action-card";
 export { AppleIcon, type AppleVariant, HourglassIcon } from "./apple-icon";
+export { Avatar, initialsOf } from "./avatar";
 export { Button, ButtonAnchor, ButtonLink } from "./button";
 export { Callout } from "./callout";
 export { Chip, ChipLink, ChipList } from "./chip";

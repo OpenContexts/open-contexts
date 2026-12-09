@@ -6,6 +6,7 @@ import { z } from "zod";
 import { blockRefusal, requireAdmin, requireModerator } from "@/lib/auth/session";
 import { ROLES } from "@/lib/constants";
 import { db } from "@/lib/db";
+import { removeAvatarOf } from "@/lib/data/avatars";
 import { MODERATORS_TAG } from "@/lib/data/moderators";
 import { session, user } from "@/lib/db/schema";
 
@@ -59,6 +60,15 @@ export async function unblockUser(input: { userId: string }): Promise<UserAction
   if ("error" in t) return { error: t.error };
   await db.update(user).set({ banned: false, banReason: null, banExpires: null }).where(eq(user.id, userId));
   updateTag(MODERATORS_TAG);
+  refresh();
+  return {};
+}
+
+/** Takes an unsuitable profile picture off an account; its owner can upload another. Moderators may do this. */
+export async function removeUserPicture(input: { userId: string }): Promise<UserActionResult> {
+  const { userId } = z.object({ userId: z.string().min(1) }).parse(input);
+  await requireModerator();
+  await removeAvatarOf(userId);
   refresh();
   return {};
 }

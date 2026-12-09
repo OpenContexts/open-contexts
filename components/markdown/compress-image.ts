@@ -1,5 +1,6 @@
 // Scales and compresses an image in the browser before it is uploaded, so what reaches the server is small
 // (lib/images.ts). Drawing it on a canvas also leaves out everything but the pixels, such as a photo's location.
+import { AVATAR_SIDE, AVATAR_TARGET_BYTES } from "@/lib/avatars";
 import { IMAGE_MAX_SIDE, IMAGE_TARGET_BYTES, type ImageType } from "@/lib/images";
 
 export type Compressed = { blob: Blob; type: ImageType; width: number; height: number };
@@ -78,4 +79,32 @@ export async function compressImage(file: File): Promise<Compressed> {
     scale *= 0.8;
   }
   throw new Error("This image could not be compressed enough. Please choose a smaller one.");
+}
+
+/**
+ * A profile picture: the middle square of the image, at AVATAR_SIDE pixels, compressed to about AVATAR_TARGET_BYTES.
+ * Throws a message for the reader if the browser cannot read the file.
+ */
+export async function compressAvatar(file: File): Promise<Compressed> {
+  let img: HTMLImageElement;
+  try {
+    img = await load(file);
+  } catch {
+    throw new Error("Your browser cannot read this file. Please choose a PNG, JPEG or WebP image.");
+  }
+  const type = await format();
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Your browser cannot process images here.");
+  const crop = Math.min(img.naturalWidth, img.naturalHeight);
+  canvas.width = canvas.height = Math.min(AVATAR_SIDE, crop);
+  context.fillStyle = "#fff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.imageSmoothingQuality = "high";
+  context.drawImage(img, (img.naturalWidth - crop) / 2, (img.naturalHeight - crop) / 2, crop, crop, 0, 0, canvas.width, canvas.height);
+  for (const quality of [0.86, 0.75, 0.6, 0.45]) {
+    const blob = await encode(canvas, type, quality);
+    if (blob && blob.size <= AVATAR_TARGET_BYTES) return { blob, type, width: canvas.width, height: canvas.height };
+  }
+  throw new Error("This picture could not be compressed enough. Please choose another one.");
 }

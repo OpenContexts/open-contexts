@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { AppleIcon } from "@/components/ui";
+import { AppleIcon, Avatar } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { signOut } from "@/lib/auth/client";
 
@@ -15,6 +15,7 @@ import { signOut } from "@/lib/auth/client";
  */
 export function AccountMenu({
   name,
+  image,
   email,
   moderator,
   news,
@@ -22,6 +23,8 @@ export function AccountMenu({
   incomplete,
 }: {
   name: string;
+  /** The profile picture, if there is one (lib/avatars.ts). */
+  image?: string;
   email: string;
   moderator: boolean;
   news: number;
@@ -75,9 +78,12 @@ export function AccountMenu({
       </button>
       {open && (
         <div role="menu" className="absolute right-0 z-20 mt-2 w-60 rounded border border-ink bg-paper py-1 text-base shadow-[0_2px_8px_rgba(0,0,0,0.08)]">
-          <div className="border-b border-rule px-3 pt-1 pb-2">
-            <p className="truncate font-bold">{name}</p>
-            <p className="truncate text-sm text-ink-subtle">{email}</p>
+          <div className="flex items-center gap-2.5 border-b border-rule px-3 pt-1 pb-2">
+            <Avatar name={name} image={image} className="size-9 text-[0.8rem]" />
+            <div className="min-w-0">
+              <p className="truncate font-bold">{name}</p>
+              <p className="truncate text-sm text-ink-subtle">{email}</p>
+            </div>
           </div>
           {/* Not prefetched: opening /me records the visit, which only a click should do. */}
           <Link role="menuitem" href="/me" prefetch={false} className={`${item} flex items-center justify-between gap-2`} onClick={() => setOpen(false)}>

@@ -113,6 +113,11 @@ export default function PrivacyPage() {
           for each signed-in session, its token and expiry, and the <strong>IP address</strong> and{" "}
           <strong>user agent</strong> it was started from, which let us recognize abuse of an account;
         </li>
+        <li>
+          if you add one, your <strong>profile picture</strong>, as a small square image file kept with Vercel Blob
+          (the file storage of our host Vercel, see section 2) and shown next to your name with your comments; you can remove it on your
+          account page at any time, and it is deleted with the account;
+        </li>
         <li>if a moderator blocks the account, that fact and the reason given.</li>
       </ul>
       <p>

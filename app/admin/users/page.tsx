@@ -91,7 +91,7 @@ function UserTableRow({ user, self }: { user: UserRow; self: boolean }) {
     <Tr className={cn(user.banned && "bg-red-50/50 hover:bg-red-50/70")}>
       <Td className="max-w-80">
         <div className="flex items-center gap-3">
-          <Avatar name={user.name} />
+          <Avatar name={user.name} image={user.image} />
           <div className="min-w-0 leading-tight">
             <p className="flex items-center gap-1.5 font-medium text-zinc-900">
               <span className="truncate">{user.name}</span>

@@ -17,6 +17,8 @@ export type UserRow = {
   id: string;
   name: string;
   email: string;
+  /** The profile picture's address, if any (lib/avatars.ts). */
+  image: string | null;
   role: Role;
   emailVerified: boolean;
   banned: boolean;
@@ -67,6 +69,7 @@ export async function listUsers({ filter, query, page }: { filter: UserFilter; q
       .select({
         id: user.id,
         name: user.name,
+        image: user.image,
         email: user.email,
         role: user.role,
         emailVerified: user.emailVerified,

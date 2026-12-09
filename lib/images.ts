@@ -16,6 +16,14 @@ export const IMAGE_DAILY_LIMIT = 40;
 export const IMAGE_TYPES = { "image/webp": "webp", "image/jpeg": "jpg" } as const;
 export type ImageType = keyof typeof IMAGE_TYPES;
 
+/** The format a file's first bytes show, which need not be the one it claims; undefined for anything else. */
+export function sniffImage(bytes: Uint8Array): ImageType | undefined {
+  const ascii = (from: number, to: number) => String.fromCharCode(...bytes.subarray(from, to));
+  if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return "image/webp";
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
+  return undefined;
+}
+
 /**
  * An uploaded image's address as it appears in a text: the store's host, then images/<id>.<ext>. The texts are
  * searched for it, in the database, with the same pattern (a POSIX regex there), to find the images still in use.

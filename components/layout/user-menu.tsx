@@ -24,7 +24,7 @@ export async function UserMenu() {
   return (
     <>
       <SessionRefresh force={user.readFresh} />
-      <AccountMenu name={user.name} email={email} moderator={moderator} news={news} toReview={toReview} incomplete={!user.complete} />
+      <AccountMenu name={user.name} image={user.image} email={email} moderator={moderator} news={news} toReview={toReview} incomplete={!user.complete} />
     </>
   );
 }
