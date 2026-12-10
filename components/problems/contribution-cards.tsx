@@ -10,7 +10,7 @@ import { contributionLook, KindTag } from "@/components/problems/kind-tag";
 import { ResponseCounts, TargetLine, WithdrawnTag } from "@/components/problems/result-links";
 import { VoteControl } from "@/components/problems/votes";
 import { CommentButton } from "@/components/submissions/comment-button";
-import { Clamped, CommentIcon, toneColors } from "@/components/ui";
+import { Avatar, Clamped, CommentIcon, toneColors } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { AI_USE_LABELS, type ContributionKind } from "@/lib/constants";
 import type { ApprovedContribution } from "@/lib/data/community";
@@ -90,9 +90,12 @@ export function ResultCard({ item: c, references }: { item: ApprovedContribution
                 <MathText text={c.title} />
               )}
             </h3>
-            <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2.5 text-sm text-ink-subtle">
-              <span>
-                by {c.credit} · {AI_USE_LABELS[c.aiUse]}
+            <p className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-sm text-ink-subtle">
+              <span className="inline-flex items-center gap-1.5">
+                {c.picture && <Avatar name={c.picture.name} image={c.picture.src} initials={false} className="size-5" />}
+                <span>
+                  by {c.credit} · {AI_USE_LABELS[c.aiUse]}
+                </span>
               </span>
               <ResponseCounts responses={c.responses} />
             </p>

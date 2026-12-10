@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { MarkdownInline } from "@/components/markdown/markdown";
+import { Avatar } from "@/components/ui";
+import { cn } from "@/lib/cn";
 import type { Post } from "@/lib/data/blog";
 import { getCommunityCounts } from "@/lib/data/community";
 import { formatDate, formatNames, plural } from "@/lib/format";
@@ -17,14 +19,32 @@ function excerpt(body: string): string {
   return (first ?? "").replace(/\s*\$\$\s*([\s\S]*?)\s*\$\$\s*/g, (_, math: string) => ` $$${math}$$ `);
 }
 
+/**
+ * The line above or below a post's title: its authors, with the picture of the one who submitted it if any
+ * (Post.picture), the date and the number of comments.
+ */
+function Byline({ post: p, comments, className }: { post: Post; comments: number; className?: string }) {
+  return (
+    <p className={cn("flex flex-wrap items-center gap-x-1.5 text-sm text-ink-subtle", className)}>
+      {p.picture && <Avatar name={p.picture.name} image={p.picture.src} initials={false} className="mr-0.5 size-5" />}
+      <span>{formatNames(p.authors)}</span>
+      <span aria-hidden>·</span>
+      <span>{formatDate(p.published)}</span>
+      {comments > 0 && (
+        <>
+          <span aria-hidden>·</span>
+          <span>{plural(comments, "comment")}</span>
+        </>
+      )}
+    </p>
+  );
+}
+
 /** One post in a list: date, authors and comments, the title, then the start of the text. The whole row opens the post. */
 function PostRow({ post: p, comments }: { post: Post; comments: number }) {
   return (
     <li className="group relative border-t border-rule px-2 py-4 transition-colors hover:bg-surface max-sm:px-0">
-      <p className="text-sm text-ink-subtle">
-        {formatDate(p.published)} · {formatNames(p.authors)}
-        {comments > 0 && ` · ${plural(comments, "comment")}`}
-      </p>
+      <Byline post={p} comments={comments} />
       <Link href={`/blog/${p.slug}`} className="mt-0.5 block text-[1.12rem]/[1.6rem] font-bold text-ink group-hover:text-brand after:absolute after:inset-0">
         {p.title}
       </Link>
@@ -44,10 +64,7 @@ function FeaturedPost({ post: p, comments, label }: { post: Post; comments: numb
       <Link href={`/blog/${p.slug}`} className="mt-1.5 block text-[1.45rem]/tight font-bold text-ink group-hover:text-brand after:absolute after:inset-0">
         {p.title}
       </Link>
-      <p className="mt-1.5 text-sm text-ink-subtle">
-        {formatDate(p.published)} · {formatNames(p.authors)}
-        {comments > 0 && ` · ${plural(comments, "comment")}`}
-      </p>
+      <Byline post={p} comments={comments} className="mt-1.5" />
       <div className="mt-3 line-clamp-5 text-ink-muted">
         <MarkdownInline source={excerpt(citesToText(p.body, p.references))} />
       </div>

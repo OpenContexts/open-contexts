@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { MathText } from "@/components/markdown/math-text";
 import { contributionLook, type KindLook, KindTag } from "@/components/problems/kind-tag";
 import { ProblemContext } from "@/components/problems/problem-context";
-import { PageTitle } from "@/components/ui";
+import { Avatar, PageTitle } from "@/components/ui";
 import { CONTRIBUTION_KIND_LABELS } from "@/lib/constants";
 import { type Contributor, getContributors, type Role } from "@/lib/data/contributors";
 import { getProblem, problemLabel } from "@/lib/data/problems";
@@ -59,8 +59,11 @@ const roleLook = (r: Role): KindLook => (r.kind === "result" ? contributionLook(
 function ContributorCard({ contributor: c }: { contributor: Contributor }) {
   return (
     <li className="overflow-hidden rounded-md border border-rule bg-paper">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-rule bg-surface px-4 py-2.5">
-        <h2 className="text-[1.05rem] font-bold">{c.name}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 border-b border-rule bg-surface px-4 py-2.5">
+        <h2 className="flex items-center gap-2.5 text-[1.05rem] font-bold">
+          {c.picture && <Avatar name={c.name} image={c.picture} initials={false} className="size-8" />}
+          {c.name}
+        </h2>
         <span className="text-sm text-ink-subtle">{plural(c.roles.length, "contribution")}</span>
       </div>
       <ul className="divide-y divide-rule">

@@ -6,6 +6,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { db, isDbConfigured } from "@/lib/db";
 import { aoeDate } from "@/lib/format";
 import { blogPost, type Reference } from "@/lib/db/schema";
+import { type CreditedPicture, creditedPicture } from "@/lib/people";
 import { withKeys } from "@/lib/references";
 
 export const BLOG_TAG = "blog";
@@ -23,6 +24,8 @@ export type Post = {
   published: string;
   /** Chosen by the moderators for the home page. */
   featured: boolean;
+  /** The picture of whoever submitted it, if they are one of its authors (creditedPicture). */
+  picture?: CreditedPicture;
 };
 
 /** Published posts, newest first. */
@@ -31,10 +34,26 @@ export async function getPosts(): Promise<Post[]> {
   cacheLife("max");
   cacheTag(BLOG_TAG);
   if (!isDbConfigured()) return [];
-  const rows = await db.query.blogPost.findMany({ where: eq(blogPost.status, "approved"), orderBy: desc(blogPost.publishedAt) });
+  const rows = await db.query.blogPost.findMany({
+    where: eq(blogPost.status, "approved"),
+    orderBy: desc(blogPost.publishedAt),
+    with: { author: { columns: { name: true, image: true } } },
+  });
   return rows.flatMap((r) =>
     r.slug && r.publishedAt
-      ? [{ id: r.id, slug: r.slug, title: r.title, authors: r.authors, body: r.body, references: withKeys(r.references), published: aoeDate(r.publishedAt), featured: r.featured }]
+      ? [
+          {
+            id: r.id,
+            slug: r.slug,
+            title: r.title,
+            authors: r.authors,
+            body: r.body,
+            references: withKeys(r.references),
+            published: aoeDate(r.publishedAt),
+            featured: r.featured,
+            picture: creditedPicture(r.authors, r.author),
+          },
+        ]
       : [],
   );
 }
