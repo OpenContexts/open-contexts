@@ -98,10 +98,10 @@ export function FeatureExplorer() {
           );
         })}
       </ul>
-      <div aria-live="polite" className="mt-4 rounded-md border border-dashed border-rule-strong px-4 py-2.5 text-[0.95rem]/relaxed">
+      {/* <div aria-live="polite" className="mt-4 rounded-md border border-dashed border-rule-strong px-4 py-2.5 text-[0.95rem]/relaxed">
         <span className="mr-2 font-sans text-[0.68rem] font-bold tracking-[0.12em] text-ink-subtle uppercase">On an entry</span>
         {EXAMPLES[active]}
-      </div>
+      </div> */}
     </div>
   );
 }

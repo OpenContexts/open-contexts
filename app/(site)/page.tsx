@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PostList } from "@/components/blog/post-list";
 import { GoalDiagram } from "@/components/explainers/goal-diagram";
 import { Figure } from "@/components/explainers/figure";
-import { FeatureExplorer } from "@/components/explainers/feature-explorer";
+import { FeatureGrid } from "@/components/explainers/feature-grid";
 import { WorkflowFigure } from "@/components/explainers/workflow-figure";
 import { ProblemList } from "@/components/problems/problem-list";
 import { Button, ButtonLink, Input, SectionTitle } from "@/components/ui";
@@ -105,7 +105,7 @@ export default async function HomePage() {
       </Figure>
 
       <SectionTitle>IV. What the database records</SectionTitle>
-      <FeatureExplorer />
+      <FeatureGrid />
       <p className="mt-6 text-center">
         <ButtonLink href="/contribute" variant="secondary">
           How to contribute →
