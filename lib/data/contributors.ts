@@ -11,6 +11,7 @@ import { getVersions, type VersionSummary } from "@/lib/data/permalinks";
 import { getProblemById, type Problem } from "@/lib/data/problems";
 import { db, isDbConfigured } from "@/lib/db";
 import { problemProposal } from "@/lib/db/schema";
+import { bareName, personKey } from "@/lib/people";
 
 /** One thing a person did for the problem. */
 export type Role =
@@ -20,22 +21,10 @@ export type Role =
   | { kind: "result"; date: Date; contributionKind: ContributionKind; title: string; key?: string }
   | { kind: "reference"; date: Date; title: string; url: string | null };
 
-export type Contributor = { name: string; roles: Role[]; first: Date; last: Date };
+/** `picture`: their profile picture, from a contribution they submitted and are credited for (creditedPicture). */
+export type Contributor = { name: string; roles: Role[]; first: Date; last: Date; picture?: string };
 
 type Contribution = Awaited<ReturnType<typeof getApprovedContributions>>[number];
-
-/** "Jane Doe (ETH Zürich)" → "Jane Doe": the affiliation is not part of who someone is. */
-const bareName = (name: string) => name.replace(/\([^)]*\)/g, "").replace(/\s+/g, " ").trim();
-
-/** Names that differ only in case, accents, spacing or dots are one person: "J. Doé" and "j doe". */
-const personKey = (name: string) =>
-  bareName(name)
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/\./g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLowerCase();
 
 /** "1976" or "1976-11" (when the problem was posed) as the first day it can mean. */
 const partialDate = (date: string) => new Date(date.length === 4 ? `${date}-01-01` : date.length === 7 ? `${date}-01` : date);
@@ -78,6 +67,11 @@ export function contributorsOf({
     const date = c.reviewedAt ?? c.createdAt;
     const role: Role = c.kind === "reference" ? { kind: "reference", date, title: c.title, url: c.url } : { kind: "result", date, contributionKind: c.kind, title: c.title, key: c.key };
     add(creditNames(c.credit), role);
+  }
+  // Pictures only from contributions, not from proposing or editing the problem; the newest one wins.
+  for (const { picture } of contributions.toReversed()) {
+    const person = picture && people.get(personKey(picture.name));
+    if (person) person.picture = picture.src;
   }
 
   for (const person of people.values()) person.roles.sort((a, b) => a.date.getTime() - b.date.getTime());

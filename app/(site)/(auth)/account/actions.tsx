@@ -14,6 +14,7 @@ import { isPlaceholderEmail } from "@/lib/auth/orcid";
 import { isUsableEmail } from "@/lib/auth/profile";
 import { FULL_NAME_MESSAGE, isFullName, normalizeName } from "@/lib/auth/profile-rules";
 import { getCurrentUser } from "@/lib/auth/session";
+import { authorChanged } from "@/lib/data/avatars";
 import { db } from "@/lib/db";
 import { user as userTable } from "@/lib/db/schema";
 import { sendEmail } from "@/lib/email/send";
@@ -60,7 +61,11 @@ export async function saveProfile(_state: ProfileState, formData: FormData): Pro
 
   const requestHeaders = await headers();
   try {
-    if (name !== user.name) await auth.api.updateUser({ body: { name }, headers: requestHeaders });
+    if (name !== user.name) {
+      await auth.api.updateUser({ body: { name }, headers: requestHeaders });
+      // Comments show the name, and posts and contributions show the picture only where the name is credited.
+      await authorChanged(user.id);
+    }
     if (email !== user.email.toLowerCase()) {
       const owner = await db.query.user.findFirst({ where: eq(userTable.email, email), columns: { id: true } });
       if (owner) {

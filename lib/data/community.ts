@@ -4,9 +4,11 @@
 import "server-only";
 import { and, count, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
+import { creditNames } from "@/lib/cite";
 import { db, isDbConfigured } from "@/lib/db";
 import type { ContributionKind } from "@/lib/constants";
 import { comment, contribution, contributionVote, permalink, user } from "@/lib/db/schema";
+import { creditedPicture } from "@/lib/people";
 
 /**
  * Cache tag for everything users added to one problem (comments, contributions, comments on these and votes) or
@@ -104,6 +106,7 @@ export async function getApprovedContributions(problemId: string) {
   const rows = await db.query.contribution.findMany({
     where: and(eq(contribution.problemId, problemId), eq(contribution.status, "approved")),
     orderBy: desc(contribution.createdAt),
+    with: { author: { columns: { name: true, image: true } } },
   });
   const ids = rows.map((r) => r.id);
   const results = rows.filter((r) => r.kind !== "reference").map((r) => r.id);
@@ -120,7 +123,8 @@ export async function getApprovedContributions(problemId: string) {
   ]);
   const keys = new Map(links.map((l) => [l.id, l.key]));
   const byContribution = Map.groupBy(comments, (c) => c.contributionId);
-  const withKeys = rows.map((r) => ({ ...r, key: keys.get(r.id) }));
+  // The submitting account stays private: only its picture is kept, where it is credited (creditedPicture).
+  const withKeys = rows.map(({ author, ...r }) => ({ ...r, key: keys.get(r.id), picture: creditedPicture(creditNames(r.credit), author) }));
   const { target, responses } = linkResults(withKeys);
   return withKeys.map((r) => ({ ...r, votes: votes.get(r.id) ?? NO_VOTES, comments: byContribution.get(r.id) ?? [], target: target(r), responses: responses(r) }));
 }

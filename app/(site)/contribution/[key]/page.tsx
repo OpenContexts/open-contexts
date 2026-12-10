@@ -14,7 +14,7 @@ import { ResponseCounts, ResponseList, TargetLine, WithdrawnTag } from "@/compon
 import { VersionList } from "@/components/problems/version-list";
 import { VotesProvider, VoteControl } from "@/components/problems/votes";
 import { SignedInProvider } from "@/components/submissions/signed-in";
-import { ButtonLink, Callout, PageTitle, PartTitle } from "@/components/ui";
+import { Avatar, ButtonLink, Callout, PageTitle, PartTitle } from "@/components/ui";
 import { signInState } from "@/lib/auth/session";
 import { siteOrigin } from "@/lib/cite";
 import { AI_USE_LABELS, RESULT_KINDS_BY_STATUS } from "@/lib/constants";
@@ -107,9 +107,12 @@ function ContributionView({ contribution: c, problem }: Extract<Resolved, { type
             <h1 className="mt-2 text-[1.6rem]/tight max-sm:text-[1.35rem]">
               <MathText text={c.title} />
             </h1>
-            <p className="mt-2 flex flex-wrap items-baseline gap-x-3 text-ink-muted">
-              <span>
-                by {c.credit} · submitted {formatDateTime(c.submitted)} · accepted {formatDateTime(c.accepted)} · {AI_USE_LABELS[c.aiUse]}
+            <p className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-muted">
+              <span className="inline-flex items-center gap-2">
+                {c.picture && <Avatar name={c.picture.name} image={c.picture.src} initials={false} className="size-7" />}
+                <span>
+                  by {c.credit} · submitted {formatDateTime(c.submitted)} · accepted {formatDateTime(c.accepted)} · {AI_USE_LABELS[c.aiUse]}
+                </span>
               </span>
               <ResponseCounts responses={c.responses} />
             </p>

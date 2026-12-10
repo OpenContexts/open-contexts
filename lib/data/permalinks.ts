@@ -6,12 +6,14 @@ import "server-only";
 import { and, asc, eq, inArray, max, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { cacheLife, cacheTag } from "next/cache";
+import { creditNames } from "@/lib/cite";
 import { type AiUse, PERMALINK_KINDS, type PermalinkTarget } from "@/lib/constants";
 import { BLOG_TAG, getPostById } from "@/lib/data/blog";
 import { type Comment, communityTag, getApprovedComments, getResultLinks, getVoteTotals, type LinkedResult, NO_VOTES, type Votes } from "@/lib/data/community";
 import { getProblemById, type Problem } from "@/lib/data/problems";
 import { db, isDbConfigured } from "@/lib/db";
 import { contribution, permalink, problemVersion, type Reference } from "@/lib/db/schema";
+import { type CreditedPicture, creditedPicture } from "@/lib/people";
 import { contributionKey, parsePermalinkKey, postKey, problemKey, versionKey } from "@/lib/permalinks";
 import { withKeys } from "@/lib/references";
 
@@ -176,6 +178,8 @@ export type ResolvedContribution = {
   url: string | null;
   aiUse: (typeof contribution.$inferSelect)["aiUse"];
   credit: string;
+  /** The picture of whoever submitted it, if they are among those credited (creditedPicture). */
+  picture?: CreditedPicture;
   submitted: Date;
   /** When it was accepted; the date it is cited by. */
   accepted: Date;
@@ -279,7 +283,7 @@ async function resolveKnownKey(key: string): Promise<Resolved | undefined> {
       return post ? { type: "redirect", href: `/blog/${post.slug}` } : gone;
     }
     case "contribution": {
-      const row = await db.query.contribution.findFirst({ where: eq(contribution.id, link.targetId) });
+      const row = await db.query.contribution.findFirst({ where: eq(contribution.id, link.targetId), with: { author: { columns: { name: true, image: true } } } });
       if (row) cacheTag(communityTag(row.problemId));
       const problem = row && (await getProblemById(row.problemId));
       if (!row || row.status !== "approved" || !problem) return gone;
@@ -296,6 +300,7 @@ async function resolveKnownKey(key: string): Promise<Resolved | undefined> {
           url,
           aiUse,
           credit,
+          picture: creditedPicture(creditNames(credit), row.author),
           submitted: row.createdAt,
           accepted: row.reviewedAt ?? row.createdAt,
           votes: votes.get(id) ?? NO_VOTES,
