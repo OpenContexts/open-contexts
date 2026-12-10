@@ -18,7 +18,7 @@ export const SITE = {
     title: "Accelerating research through human-AI collaboration: A case study in quantum foundations",
     authors: "Wagner et al.",
     year: "2026",
-    url: "https://arxiv.org/abs/2612.XXXXX",
+    url: "https://arxiv.org/abs/2612.13799",
     /** For its BibTeX entry on /about (paperBibtex). An arXiv preprint until `journal` is set; empty fields are left out. */
     bibtex: {
       key: "wagner2026accelerating",
@@ -58,10 +58,10 @@ export const SITE = {
       volume: "",
       pages: "",
       /** The journal's DOI once published; until then the arXiv's own (10.48550/arXiv.<eprint>) is used. */
-      doi: "",
+      doi: "https://doi.org/10.48550/arXiv.2612.13799",
       /** The arXiv number, e.g. "2601.01234", and its primary category. */
-      eprint: "2612.XXXXX",
-      primaryClass: "quant-ph??????",
+      eprint: "2612.13799",
+      primaryClass: "quant-ph",
     },
   },
 } as const;
