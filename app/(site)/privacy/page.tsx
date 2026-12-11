@@ -150,7 +150,9 @@ export default function PrivacyPage() {
         account (Art. 6(1)(b) GDPR).
       </p>
 
-      <SectionTitle>6. Sign-in with {providers}</SectionTitle>
+      <SectionTitle id="sign-in" className="scroll-mt-6">
+        6. Sign-in with {providers}
+      </SectionTitle>
       {github ? (
         <p>
           If you choose to sign in with GitHub (GitHub, Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, USA)
@@ -159,8 +161,8 @@ export default function PrivacyPage() {
           your email address and profile picture address; for ORCID, the email address on your public ORCID record
           if there is one. The provider learns that you sign in to {SITE.name}; its own privacy policy applies to
           what happens there. The legal basis is the performance of the account you asked for (Art. 6(1)(b) GDPR).
-          Both providers may process data in the USA; GitHub is certified under the EU–US Data Privacy Framework
-          (Art. 45 GDPR). You can always use email and password instead.
+          Both providers process data in the USA. GitHub is certified under the EU–US Data Privacy Framework (Art. 45
+          GDPR).
         </p>
       ) : (
         <p>
@@ -168,9 +170,16 @@ export default function PrivacyPage() {
           USA), you are sent to ORCID and sign in there. It then tells us your ORCID iD, your name and the email
           address on your public ORCID record, if there is one. ORCID learns that you sign in to {SITE.name}; its own
           privacy policy applies to what happens there. The legal basis is the performance of the account you asked
-          for (Art. 6(1)(b) GDPR). ORCID may process data in the USA. You can always use email and password instead.
+          for (Art. 6(1)(b) GDPR). ORCID processes data in the USA.
         </p>
       )}
+      <p>
+        ORCID, as a non-profit, cannot take part in the EU–US Data Privacy Framework, and no other safeguard, such as
+        standard contractual clauses, covers the transfer to it. In the USA your data is therefore not protected to the
+        standard of EU law: US authorities may be able to access it, and you may find it harder to enforce your rights.
+        By choosing to continue with ORCID, after the note below its button, you consent to this transfer (Art. 49(1)(a)
+        GDPR). You can always use email and password instead.
+      </p>
 
       <SectionTitle>7. Your contributions</SectionTitle>
       <p>

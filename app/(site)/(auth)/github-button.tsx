@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTransition } from "react";
 import { Button } from "@/components/ui";
@@ -21,9 +22,27 @@ export function GitHubButton({ children = "Continue with GitHub" }: { children?:
 /** Signs in with ORCID (lib/auth/orcid.ts), creating the account on first use. */
 export function OrcidButton({ children = "Continue with ORCID" }: { children?: React.ReactNode }) {
   return (
-    <ProviderButton provider="orcid" name="ORCID">
-      {children}
-    </ProviderButton>
+    <div>
+      <ProviderButton provider="orcid" name="ORCID">
+        {children}
+      </ProviderButton>
+      <OrcidNotice />
+    </div>
+  );
+}
+
+/**
+ * Under every ORCID button: ORCID is in the USA and, as a non-profit, outside the EU–US Data Privacy Framework, so
+ * continuing sends data there without EU-level protection. The privacy page (section 6) says more.
+ */
+function OrcidNotice() {
+  return (
+    <p className="mt-1.5 text-center text-xs text-ink-subtle">
+      ORCID is in the USA, where your data lacks EU-level protection.{" "}
+      <Link href="/privacy#sign-in" className="underline hover:text-brand">
+        Details
+      </Link>
+    </p>
   );
 }
 
@@ -50,7 +69,7 @@ function ProviderButton({ provider, name, children }: { provider: "github" | "or
 export function ConnectButton({ provider }: { provider: "github" | "orcid" }) {
   const name = provider === "orcid" ? "ORCID" : "GitHub";
   const [pending, startTransition] = useTransition();
-  return (
+  const button = (
     <Button
       variant="quiet"
       disabled={pending}
@@ -63,6 +82,14 @@ export function ConnectButton({ provider }: { provider: "github" | "orcid" }) {
     >
       {pending ? `Redirecting to ${name}…` : `Connect ${name}`}
     </Button>
+  );
+  return provider === "orcid" ? (
+    <div>
+      {button}
+      <OrcidNotice />
+    </div>
+  ) : (
+    button
   );
 }
 
